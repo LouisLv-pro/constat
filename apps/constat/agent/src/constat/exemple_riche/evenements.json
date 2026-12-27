@@ -1,0 +1,37 @@
+[
+  {
+    "debut": "2024-06-01",
+    "fin": "2024-09-30",
+    "titre": "Rupture d'approvisionnement en thés",
+    "description": "Le fournisseur principal de thés ne livre plus pendant quatre mois : la catégorie Thés recule.",
+    "mesures": ["quantite", "prix_unitaire"]
+  },
+  {
+    "debut": "2024-09-01",
+    "fin": "2024-09-01",
+    "titre": "Hausse des prix de la gamme Signature",
+    "description": "Les produits de la gamme Signature augmentent de 8 %.",
+    "mesures": ["prix_unitaire"]
+  },
+  {
+    "debut": "2023-01-09",
+    "fin": "2025-11-19",
+    "titre": "Campagnes promotionnelles",
+    "description": "Des campagnes web et magasin offrent des codes promo pendant leurs périodes.",
+    "mesures": ["montant_ht", "remise"]
+  },
+  {
+    "debut": "2023-02",
+    "fin": "2025-11",
+    "titre": "Ouvertures de nouveaux magasins",
+    "description": "Dix magasins ouvrent en cours de période, sans commande avant leur ouverture.",
+    "mesures": ["montant_ht", "surface_m2"]
+  },
+  {
+    "debut": "2023-11",
+    "fin": "2025-12",
+    "titre": "Pics de fin d'année et fête des mères",
+    "description": "Les ventes montent en novembre et décembre, ainsi qu'à la fin du mois de mai.",
+    "mesures": ["montant_ht", "quantite"]
+  }
+]

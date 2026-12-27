@@ -1,0 +1,38 @@
+{
+  "name": "constat-racine",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "agent": "bash scripts/agent.sh",
+    "web": "pnpm --filter constat dev",
+    "evals": "bash scripts/evals.sh",
+    "tokens": "node scripts/build-tokens.js && prettier --write --log-level warn apps/_shared",
+    "lint": "eslint . && pnpm lint:radius",
+    "lint:radius": "node scripts/check-radius.js",
+    "lint:design": "design.md lint DESIGN.md",
+    "format": "prettier --write . && uv run ruff format",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:front": "pnpm -r --if-present test",
+    "check:front": "prettier --check . && pnpm lint && pnpm typecheck && pnpm test:front",
+    "check:py": "uv run ruff format --check && uv run ruff check && uv run basedpyright && uv run pytest",
+    "check": "pnpm check:front && pnpm check:py",
+    "bac": "pnpm --silent --filter constat bac",
+    "e2e": "pnpm --filter constat e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@google/design.md": "^0.4.0",
+    "eslint": "^10.11.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.9",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.71.0",
+    "yaml": "^2.9.1"
+  }
+}

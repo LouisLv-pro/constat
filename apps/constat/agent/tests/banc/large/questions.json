@@ -1,0 +1,122 @@
+[
+  {
+    "question": "Mesure 03 des ventes par ville ?",
+    "colonnes": ["ventes_m03", "ventes_ville"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT ventes_ville, sum(ventes_m03) AS total FROM ventes GROUP BY ventes_ville ORDER BY ventes_ville"
+  },
+  {
+    "question": "Mesure 22 des clients par mois ?",
+    "colonnes": ["clients_m22", "clients_mois"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT clients_mois, sum(clients_m22) AS total FROM clients GROUP BY clients_mois ORDER BY clients_mois"
+  },
+  {
+    "question": "Mesure 11 des produits a lyon ?",
+    "colonnes": ["produits_m11", "produits_ville"],
+    "valeurs": ["Lyon"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(produits_m11) AS total FROM produits WHERE produits_ville = 'Lyon'"
+  },
+  {
+    "question": "Mesure 17 des stocks par ville ?",
+    "colonnes": ["stocks_m17", "stocks_ville"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT stocks_ville, sum(stocks_m17) AS total FROM stocks GROUP BY stocks_ville ORDER BY stocks_ville"
+  },
+  {
+    "question": "Mesure 08 des commandes a saint etienne ?",
+    "colonnes": ["commandes_m08", "commandes_ville"],
+    "valeurs": ["Saint-Étienne"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(commandes_m08) AS total FROM commandes WHERE commandes_ville = 'Saint-Étienne'"
+  },
+  {
+    "question": "Mesure 21 des retours par mois ?",
+    "colonnes": ["retours_m21", "retours_mois"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT retours_mois, sum(retours_m21) AS total FROM retours GROUP BY retours_mois ORDER BY retours_mois"
+  },
+  {
+    "question": "Calcule le terme 07 pour les ventes.",
+    "colonnes": ["ventes_m07"],
+    "valeurs": [],
+    "termes": ["Terme 07"],
+    "metriques": [],
+    "sql": "SELECT sum(ventes_m07) AS total FROM ventes"
+  },
+  {
+    "question": "Mesure 15 des ventes a nimes en 2026-02 ?",
+    "colonnes": ["ventes_m15", "ventes_ville", "ventes_mois"],
+    "valeurs": ["Nîmes"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(ventes_m15) AS total FROM ventes WHERE ventes_ville = 'Nîmes' AND ventes_mois = '2026-02'"
+  },
+  {
+    "question": "Reference des clients ayant la mesure 05 la plus haute ?",
+    "colonnes": ["clients_ref", "clients_m05"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT clients_ref, clients_m05 FROM clients ORDER BY clients_m05 DESC, clients_ref LIMIT 5"
+  },
+  {
+    "question": "Mesure 19 des produits par mois ?",
+    "colonnes": ["produits_m19", "produits_mois"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT produits_mois, sum(produits_m19) AS total FROM produits GROUP BY produits_mois ORDER BY produits_mois"
+  },
+  {
+    "question": "Mesure 12 des stocks a orleans ?",
+    "colonnes": ["stocks_m12", "stocks_ville"],
+    "valeurs": ["Orléans"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(stocks_m12) AS total FROM stocks WHERE stocks_ville = 'Orléans'"
+  },
+  {
+    "question": "Quel est le terme 42 des commandes ?",
+    "colonnes": ["commandes_m21"],
+    "valeurs": [],
+    "termes": ["Terme 42"],
+    "metriques": [],
+    "sql": "SELECT sum(commandes_m21) AS total FROM commandes"
+  },
+  {
+    "question": "Mesure 01 des retours par ville ?",
+    "colonnes": ["retours_m01", "retours_ville"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT retours_ville, sum(retours_m01) AS total FROM retours GROUP BY retours_ville ORDER BY retours_ville"
+  },
+  {
+    "question": "Mesure 20 des commandes par mois a besancon ?",
+    "colonnes": ["commandes_m20", "commandes_mois", "commandes_ville"],
+    "valeurs": ["Besançon"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT commandes_mois, sum(commandes_m20) AS total FROM commandes WHERE commandes_ville = 'Besançon' GROUP BY commandes_mois ORDER BY commandes_mois"
+  },
+  {
+    "question": "Reference des ventes de paris avec la mesure 22 ?",
+    "colonnes": ["ventes_ref", "ventes_m22", "ventes_ville"],
+    "valeurs": ["Paris"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT ventes_ref, ventes_m22 FROM ventes WHERE ventes_ville = 'Paris' ORDER BY ventes_ref"
+  }
+]

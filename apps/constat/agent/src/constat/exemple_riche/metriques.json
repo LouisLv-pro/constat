@@ -1,0 +1,57 @@
+[
+  {
+    "id": "chiffre_affaires",
+    "libelle": "Chiffre d'affaires",
+    "description": "Montant payé des lignes de commande, sur toute la période.",
+    "table": "lignes_commande",
+    "expression": "sum(quantite * prix_unitaire)",
+    "filtre": "",
+    "unite": "EUR",
+    "polarite": "HIGHER_IS_BETTER",
+    "synonymes": ["CA", "ventes"]
+  },
+  {
+    "id": "marge_brute",
+    "libelle": "Marge brute",
+    "description": "Chiffre d'affaires moins le coût des produits vendus.",
+    "table": "lignes_commande",
+    "expression": "sum(quantite * (prix_unitaire - cout_unitaire))",
+    "filtre": "",
+    "unite": "EUR",
+    "polarite": "HIGHER_IS_BETTER",
+    "synonymes": ["marge"]
+  },
+  {
+    "id": "panier_moyen",
+    "libelle": "Panier moyen",
+    "description": "Montant moyen hors taxes d'une commande.",
+    "table": "commandes",
+    "expression": "avg(montant_ht)",
+    "filtre": "",
+    "unite": "EUR",
+    "polarite": "HIGHER_IS_BETTER",
+    "synonymes": ["ticket moyen"]
+  },
+  {
+    "id": "taux_retour",
+    "libelle": "Taux de retour",
+    "description": "Part des lignes de commande retournées.",
+    "table": "lignes_commande",
+    "expression": "sum(retourne) / count(*)",
+    "filtre": "",
+    "unite": "%",
+    "polarite": "LOWER_IS_BETTER",
+    "synonymes": ["taux de retours"]
+  },
+  {
+    "id": "atteinte_objectif",
+    "libelle": "Atteinte de l'objectif",
+    "description": "Chiffre d'affaires réalisé rapporté à l'objectif des magasins.",
+    "table": "objectifs",
+    "expression": "sum(realise_ca) / sum(objectif_ca)",
+    "filtre": "",
+    "unite": "%",
+    "polarite": "TARGET_BASED",
+    "synonymes": ["réalisation de l'objectif"]
+  }
+]

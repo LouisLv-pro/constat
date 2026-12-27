@@ -1,0 +1,16 @@
+[
+  {
+    "terme": "Marge",
+    "definition": "Chiffre d'affaires moins le coût des produits vendus, avant frais de structure.",
+    "synonymes": ["marge brute"],
+    "formule": "ca - cout des produits vendus",
+    "colonnes": ["ventes.marge"]
+  },
+  {
+    "terme": "Canal",
+    "definition": "Façon dont la vente a été faite : en magasin ou sur le site web.",
+    "synonymes": ["canal de vente"],
+    "formule": "",
+    "colonnes": ["ventes.canal"]
+  }
+]

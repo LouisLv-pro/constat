@@ -1,0 +1,35 @@
+{
+  "titre": "Ventes mensuelles",
+  "description": "Chiffre d'affaires et marge par mois, ville et canal de vente. Données fictives.",
+  "grain": "Une ligne par mois, ville et canal",
+  "origine": "Exemple fourni avec constat",
+  "colonnes": [
+    {
+      "nom": "date",
+      "libelle": "Mois",
+      "description": "Premier jour du mois de la vente."
+    },
+    {
+      "nom": "ville",
+      "libelle": "Ville",
+      "description": "Ville du point de vente."
+    },
+    {
+      "nom": "canal",
+      "libelle": "Canal",
+      "description": "Canal de vente : magasin ou web."
+    },
+    {
+      "nom": "ca",
+      "libelle": "Chiffre d'affaires",
+      "description": "Chiffre d'affaires hors taxes du mois.",
+      "unite": "EUR"
+    },
+    {
+      "nom": "marge",
+      "libelle": "Marge",
+      "description": "Marge brute du mois : chiffre d'affaires moins le coût des produits vendus.",
+      "unite": "EUR"
+    }
+  ]
+}

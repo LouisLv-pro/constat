@@ -1,0 +1,16 @@
+[
+  {
+    "debut": "2023-08",
+    "fin": "2023-08",
+    "titre": "Fermeture estivale des magasins",
+    "description": "Les magasins ferment deux semaines en août.",
+    "mesures": ["ca"]
+  },
+  {
+    "debut": "2024-11-25",
+    "fin": "2024-11-29",
+    "titre": "Semaine de promotions",
+    "description": "Remises sur tout le catalogue, magasin et web.",
+    "mesures": ["ca", "marge"]
+  }
+]

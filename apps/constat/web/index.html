@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>constat</title>
+    <!--
+      Thème avant le premier rendu (pas d'éclair clair en mode sombre). Copie minimale de
+      `themeInitialDepuisStockage` (src/lib/theme.ts), qui reste la logique testée : clé
+      `constat:interface:v1`, version 1, thème « clair » / « sombre » / « systeme » (défaut).
+      Aucune CSP dans le projet n'interdit ce script en ligne.
+    -->
+    <script>
+      (function () {
+        var sombre = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+        try {
+          var etat = JSON.parse(localStorage.getItem("constat:interface:v1"));
+          if (etat && typeof etat === "object" && etat.version === 1) {
+            if (etat.theme === "sombre") sombre = true;
+            else if (etat.theme === "clair") sombre = false;
+          }
+        } catch (e) {}
+        document.documentElement.classList.toggle("dark", sombre);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

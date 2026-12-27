@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+/* Design commun à toutes les apps, généré depuis DESIGN.md (pnpm tokens). */
+@import "../../../_shared/theme.css";
+
+/*
+ * Spec 66 (DESIGN.md, Motion) : propriétés animées d'un élément pressable, nommées une à une.
+ * L'appui (échelle) suit `ease-out` en 160 ms, le survol (couleurs) `ease` en 150 ms.
+ */
+@utility transition-appui {
+  transition:
+    scale var(--duration-press) var(--ease-out),
+    color var(--duration-hover) ease,
+    background-color var(--duration-hover) ease,
+    border-color var(--duration-hover) ease,
+    opacity var(--duration-hover) ease;
+}
+
+/* Spec 67 : repliables hors du fil, hauteur et opacité (`CollapsibleContent anime`). */
+@theme {
+  --animate-repliable-ouvrir: repliable-ouvrir var(--duration-modal) var(--ease-out);
+  --animate-repliable-fermer: repliable-fermer var(--duration-exit) var(--ease-out);
+
+  @keyframes repliable-ouvrir {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes repliable-fermer {
+    from {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  /* Spec 106 : `duration-*` pose une durée, et la valeur de départ de `transition-property` est `all` :
+     un menu animé par `animate-in` partait de son centre, un volet glissait aussi en largeur. Seule une
+     classe `transition-*` dit ce qui s'anime. */
+  *,
+  ::before,
+  ::after {
+    transition-property: none;
+  }
+
+  /* Cases et boutons radio natifs à la couleur de l'app, pas au bleu du navigateur. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-primary);
+  }
+
+  /* Les boutons bruts (onglets, lignes, « Fermer ») ont le même appui que `Button`. */
+  button,
+  [role="button"] {
+    @apply transition-appui;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Pas d'appui sur ce qui ouvre un menu (`aria-haspopup`, listes de choix) ni sur un interrupteur. */
+    button:not(:disabled, [aria-haspopup], [role="combobox"], [role="switch"]):active,
+    [role="button"]:not([aria-disabled="true"], [aria-haspopup]):active {
+      scale: 0.97;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    [role="button"] {
+      transition: none;
+    }
+  }
+}
+
+/* Spec 64 : le document ne défile jamais, chaque zone défile dans son cadre. Barres de
+   défilement fines aux couleurs du thème (hairline-strong, redéfini en sombre). */
+@layer base {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hairline-strong) transparent;
+  }
+}

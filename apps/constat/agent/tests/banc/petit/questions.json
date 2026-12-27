@@ -1,0 +1,122 @@
+[
+  {
+    "question": "Quel est le CA total par ville ?",
+    "colonnes": ["ville", "ca"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT ville, sum(ca) AS ca FROM ventes GROUP BY ville ORDER BY ville"
+  },
+  {
+    "question": "Donne le CA par region.",
+    "colonnes": ["region", "ca"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT region, sum(ca) AS ca FROM ventes GROUP BY region ORDER BY region"
+  },
+  {
+    "question": "Quelle quantite a ete vendue par produit ?",
+    "colonnes": ["quantite", "produit"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT produit, sum(quantite) AS quantite FROM ventes GROUP BY produit ORDER BY produit"
+  },
+  {
+    "question": "Quel est le CA de saint etienne en 2026-03 ?",
+    "colonnes": ["ville", "ca", "mois"],
+    "valeurs": ["Saint-Étienne"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(ca) AS ca FROM ventes WHERE ville = 'Saint-Étienne' AND mois = '2026-03'"
+  },
+  {
+    "question": "Quelle marge par canal ?",
+    "colonnes": ["marge", "canal"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT canal, sum(marge) AS marge FROM ventes GROUP BY canal ORDER BY canal"
+  },
+  {
+    "question": "CA des ventes web par produit.",
+    "colonnes": ["ca", "canal", "produit"],
+    "valeurs": ["Web"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT produit, sum(ca) AS ca FROM ventes WHERE canal = 'Web' GROUP BY produit ORDER BY produit"
+  },
+  {
+    "question": "Quel est le taux de marge par region ?",
+    "colonnes": ["marge", "ca", "region"],
+    "valeurs": [],
+    "termes": ["Taux de marge"],
+    "metriques": ["taux_marge"],
+    "sql": "SELECT region, sum(marge) / sum(ca) AS taux_marge FROM ventes GROUP BY region ORDER BY region"
+  },
+  {
+    "question": "Quel est le panier moyen de besancon ?",
+    "colonnes": ["ville", "ca"],
+    "valeurs": ["Besançon"],
+    "termes": ["Panier moyen"],
+    "metriques": [],
+    "sql": "SELECT avg(ca) AS panier_moyen FROM ventes WHERE ville = 'Besançon'"
+  },
+  {
+    "question": "CA mensuel de nimes.",
+    "colonnes": ["mois", "ca", "ville"],
+    "valeurs": ["Nîmes"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT mois, sum(ca) AS ca FROM ventes WHERE ville = 'Nîmes' GROUP BY mois ORDER BY mois"
+  },
+  {
+    "question": "Quantite de the vendue a orleans ?",
+    "colonnes": ["quantite", "produit", "ville"],
+    "valeurs": ["Thé", "Orléans"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(quantite) AS quantite FROM ventes WHERE produit = 'Thé' AND ville = 'Orléans'"
+  },
+  {
+    "question": "Quel est le CA total ?",
+    "colonnes": ["ca"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": ["ca_total"],
+    "sql": "SELECT sum(ca) AS ca_total FROM ventes"
+  },
+  {
+    "question": "Quelles sont les trois villes avec la plus grosse marge ?",
+    "colonnes": ["ville", "marge"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT ville, sum(marge) AS marge FROM ventes GROUP BY ville ORDER BY marge DESC, ville LIMIT 3"
+  },
+  {
+    "question": "Comment evolue la quantite vendue par mois ?",
+    "colonnes": ["quantite", "mois"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT mois, sum(quantite) AS quantite FROM ventes GROUP BY mois ORDER BY mois"
+  },
+  {
+    "question": "CA du canal marketplace par region.",
+    "colonnes": ["ca", "canal", "region"],
+    "valeurs": ["Marketplace"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT region, sum(ca) AS ca FROM ventes WHERE canal = 'Marketplace' GROUP BY region ORDER BY region"
+  },
+  {
+    "question": "Quelle est la marge relative de paris ?",
+    "colonnes": ["marge", "ca", "ville"],
+    "valeurs": ["Paris"],
+    "termes": [],
+    "metriques": ["taux_marge"],
+    "sql": "SELECT sum(marge) / sum(ca) AS taux_marge FROM ventes WHERE ville = 'Paris'"
+  }
+]

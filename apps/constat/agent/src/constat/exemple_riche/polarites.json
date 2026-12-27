@@ -1,0 +1,49 @@
+{
+  "magasins": {
+    "magasin_id": "NEUTRAL_CATEGORICAL",
+    "surface_m2": "HIGHER_IS_BETTER"
+  },
+  "fournisseurs": {
+    "fournisseur_id": "NEUTRAL_CATEGORICAL",
+    "delai_moyen_jours": "LOWER_IS_BETTER"
+  },
+  "produits": {
+    "produit_id": "NEUTRAL_CATEGORICAL",
+    "prix_catalogue": "HIGHER_IS_BETTER",
+    "cout_unitaire": "LOWER_IS_BETTER",
+    "fournisseur_id": "NEUTRAL_CATEGORICAL"
+  },
+  "clients": {
+    "client_id": "NEUTRAL_CATEGORICAL"
+  },
+  "commandes": {
+    "commande_id": "NEUTRAL_CATEGORICAL",
+    "client_id": "NEUTRAL_CATEGORICAL",
+    "magasin_id": "NEUTRAL_CATEGORICAL",
+    "montant_ht": "HIGHER_IS_BETTER"
+  },
+  "lignes_commande": {
+    "ligne_commande_id": "NEUTRAL_CATEGORICAL",
+    "commande_id": "NEUTRAL_CATEGORICAL",
+    "produit_id": "NEUTRAL_CATEGORICAL",
+    "quantite": "HIGHER_IS_BETTER",
+    "prix_unitaire": "HIGHER_IS_BETTER",
+    "cout_unitaire": "LOWER_IS_BETTER",
+    "remise": "NEUTRAL_CATEGORICAL",
+    "retourne": "LOWER_IS_BETTER"
+  },
+  "retours": {
+    "retour_id": "NEUTRAL_CATEGORICAL",
+    "ligne_commande_id": "NEUTRAL_CATEGORICAL"
+  },
+  "campagnes": {
+    "campagne_id": "NEUTRAL_CATEGORICAL",
+    "budget": "HIGHER_IS_BETTER"
+  },
+  "objectifs": {
+    "objectif_id": "NEUTRAL_CATEGORICAL",
+    "magasin_id": "NEUTRAL_CATEGORICAL",
+    "objectif_ca": "HIGHER_IS_BETTER",
+    "realise_ca": "HIGHER_IS_BETTER"
+  }
+}

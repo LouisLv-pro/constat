@@ -1,0 +1,14 @@
+{
+  "name": "Orvane",
+  "isDark": false,
+  "colors": {
+    "primary": "#155D4B",
+    "accent": "#C98A1B",
+    "text": "#1B1F1D",
+    "background": "#FFFDF8"
+  },
+  "fonts": {
+    "heading": "Fraunces",
+    "body": "Inter"
+  }
+}

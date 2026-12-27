@@ -1,0 +1,15 @@
+import { fileURLToPath, URL } from "node:url";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+// Port fixe, commun à toutes les apps : une seule à la fois.
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
+  server: { port: 1420, strictPort: true },
+  // `pnpm --filter constat servir` : la version construite, pour l'app du Dock (spec 104).
+  preview: { port: 1420, strictPort: true },
+});

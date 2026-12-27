@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80" viewBox="0 0 240 80" role="img" aria-label="Orvane">
+  <g>
+    <path d="M28 40 C28 20 46 12 62 18 C58 34 46 45 28 40 Z" fill="#155D4B"/>
+    <path d="M32 42 C42 36 52 28 57 19" stroke="#FFFDF8" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M24 50 C34 58 52 58 62 50" stroke="#155D4B" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <text x="80" y="52" font-family="Fraunces, Georgia, serif" font-size="34" font-weight="600" fill="#1B1F1D">Orvane</text>
+    <circle cx="228" cy="50" r="4" fill="#C98A1B"/>
+  </g>
+</svg>

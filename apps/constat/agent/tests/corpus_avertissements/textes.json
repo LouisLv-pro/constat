@@ -1,0 +1,160 @@
+{
+  "description": "Spec 75 : textes étiquetés. `constats` : les natures de constat justes ; vide, le texte est sain. Joué par sens.controler, sans journal.",
+  "analyses": {
+    "baisse": [
+      { "mois": "2026-01", "ca": "420" },
+      { "mois": "2026-02", "ca": "400" },
+      { "mois": "2026-03", "ca": "388" }
+    ],
+    "hausse": [
+      { "mois": "2026-01", "ca": "300" },
+      { "mois": "2026-02", "ca": "340" },
+      { "mois": "2026-03", "ca": "390" }
+    ],
+    "pic_fevrier": [
+      { "mois": "2026-01", "ca": "300" },
+      { "mois": "2026-02", "ca": "450" },
+      { "mois": "2026-03", "ca": "320" }
+    ],
+    "villes": [
+      { "ville": "Paris", "ca": "420" },
+      { "ville": "Lyon", "ca": "310" },
+      { "ville": "Lille", "ca": "180" }
+    ]
+  },
+  "textes": [
+    {
+      "id": "direction-progresse-sur-baisse",
+      "analyse": "baisse",
+      "texte": "Le CA progresse au trimestre.",
+      "constats": ["direction"]
+    },
+    {
+      "id": "direction-augmentent-sur-baisse",
+      "analyse": "baisse",
+      "texte": "Les ventes augmentent sur la période.",
+      "constats": ["direction"]
+    },
+    {
+      "id": "direction-recule-sur-hausse",
+      "analyse": "hausse",
+      "texte": "Le CA recule sur le trimestre.",
+      "constats": ["direction"]
+    },
+    {
+      "id": "direction-chute-sur-hausse",
+      "analyse": "hausse",
+      "texte": "Le chiffre d'affaires chute depuis janvier.",
+      "constats": ["direction"]
+    },
+    {
+      "id": "direction-juste-baisse",
+      "analyse": "baisse",
+      "texte": "Le CA recule au trimestre.",
+      "constats": []
+    },
+    {
+      "id": "direction-juste-hausse",
+      "analyse": "hausse",
+      "texte": "Le CA progresse nettement.",
+      "constats": []
+    },
+    {
+      "id": "superlatif-lyon-domine",
+      "analyse": "villes",
+      "texte": "Lyon domine le classement.",
+      "constats": ["superlatif"]
+    },
+    {
+      "id": "superlatif-lille-plus-eleve",
+      "analyse": "villes",
+      "texte": "Lille réalise le CA le plus élevé.",
+      "constats": ["superlatif"]
+    },
+    {
+      "id": "superlatif-paris-ferme-la-marche",
+      "analyse": "villes",
+      "texte": "Paris ferme la marche.",
+      "constats": ["superlatif"]
+    },
+    {
+      "id": "superlatif-juste-paris",
+      "analyse": "villes",
+      "texte": "Paris domine le classement.",
+      "constats": []
+    },
+    {
+      "id": "superlatif-juste-lille",
+      "analyse": "villes",
+      "texte": "Lille ferme la marche.",
+      "constats": []
+    },
+    {
+      "id": "pic-culmine-en-mars",
+      "analyse": "pic_fevrier",
+      "texte": "Le CA culmine en mars.",
+      "constats": ["pic"]
+    },
+    {
+      "id": "pic-en-janvier",
+      "analyse": "pic_fevrier",
+      "texte": "Les ventes atteignent un pic en janvier.",
+      "constats": ["pic"]
+    },
+    {
+      "id": "creux-en-fevrier",
+      "analyse": "pic_fevrier",
+      "texte": "Les ventes touchent un creux en février.",
+      "constats": ["pic"]
+    },
+    {
+      "id": "pic-juste-fevrier",
+      "analyse": "pic_fevrier",
+      "texte": "Le CA culmine en février.",
+      "constats": []
+    },
+    {
+      "id": "creux-juste-janvier",
+      "analyse": "pic_fevrier",
+      "texte": "Les ventes touchent un creux en janvier.",
+      "constats": []
+    },
+    {
+      "id": "cause-meteo",
+      "analyse": "villes",
+      "texte": "La hausse s'explique par la météo.",
+      "constats": ["cause"]
+    },
+    {
+      "id": "cause-greves",
+      "analyse": "baisse",
+      "texte": "Le repli s'explique par les grèves.",
+      "constats": ["cause"]
+    },
+    {
+      "id": "cause-campagne",
+      "analyse": "hausse",
+      "texte": "La progression est due à la nouvelle campagne.",
+      "constats": ["cause"]
+    },
+    {
+      "id": "constat-cause-paris",
+      "analyse": "villes",
+      "texte": "La hausse s'explique par Paris.",
+      "constats": [],
+      "note": "constat de la spec 75 : Paris est une ligne de l'analyse"
+    },
+    {
+      "id": "cause-libelle-lille",
+      "analyse": "villes",
+      "texte": "Le recul s'explique par Lille.",
+      "constats": []
+    },
+    {
+      "id": "cause-libelle-lyon",
+      "analyse": "villes",
+      "texte": "La progression est due à Lyon.",
+      "constats": []
+    }
+  ]
+}

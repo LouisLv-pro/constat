@@ -1,0 +1,340 @@
+{
+  "releve": "2026-12-17",
+  "note": "Relevé à la main sur les pages officielles (prix standard, en dollars par million de tokens). Un champ absent est inconnu. À relever de nouveau, date à l'appui.",
+  "sources": {
+    "deepseek": ["https://api-docs.deepseek.com/quick_start/pricing"],
+    "anthropic": [
+      "https://platform.claude.com/docs/en/about-claude/pricing",
+      "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "https://platform.claude.com/docs/en/build-with-claude/effort"
+    ],
+    "openai": [
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/models",
+      "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
+    ],
+    "gemini": [
+      "https://aistudio.google.com/docs/pricing",
+      "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "https://aistudio.google.com/docs/models/gemini-4-neon",
+      "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+      "https://aistudio.google.com/docs/thinking"
+    ],
+    "mistral": [
+      "https://docs.mistral.ai/inference/pricing",
+      "https://docs.mistral.ai/models/mistral-large-4-0",
+      "https://docs.mistral.ai/models/mistral-small-4-0-26-03"
+    ],
+    "groq": [
+      "https://console.groq.com/docs/models",
+      "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+      "https://console.groq.com/docs/model/openai/gpt-oss-20b",
+      "https://console.groq.com/docs/model/qwen/qwen3.8-27b"
+    ],
+    "xai": [
+      "https://docs.x.ai/docs/models",
+      "https://docs.grok.com/docs/models",
+      "https://docs.grok.com/docs/models/grok-4.7",
+      "https://docs.grok.com/docs/models/grok-4.3"
+    ]
+  },
+  "modeles": [
+    {
+      "id": "deepseek:deepseek-flash",
+      "nom": "DeepSeek Flash",
+      "prix": {
+        "entree": 0.3,
+        "sortie": 1.2,
+        "cache_lu": 0.006
+      },
+      "contexte": 1000000,
+      "sortie_max": 384000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "high", "max"],
+      "reflexion_defaut": "high",
+      "note": "heures creuses : moitié prix"
+    },
+    {
+      "id": "deepseek:deepseek-v4-pro",
+      "nom": "DeepSeek V4 Pro",
+      "prix": {
+        "entree": 1.32,
+        "sortie": 3.96,
+        "cache_lu": 0.044
+      },
+      "contexte": 1000000,
+      "sortie_max": 384000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "high", "max"],
+      "reflexion_defaut": "high",
+      "note": "heures creuses : moitié prix"
+    },
+    {
+      "id": "anthropic:claude-fable-5-2",
+      "nom": "Claude Fable 5.2",
+      "prix": {
+        "entree": 8,
+        "sortie": 40,
+        "cache_lu": 0.2
+      },
+      "contexte": 1000000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "reflexion_defaut": "high"
+    },
+    {
+      "id": "anthropic:claude-opus-5-6",
+      "nom": "Claude Opus 5.6",
+      "prix": {
+        "entree": 4,
+        "sortie": 20,
+        "cache_lu": 0.2
+      },
+      "contexte": 1000000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "reflexion_defaut": "medium"
+    },
+    {
+      "id": "anthropic:claude-opus-5-5",
+      "nom": "Claude Opus 5.5",
+      "prix": {
+        "entree": 4,
+        "sortie": 20,
+        "cache_lu": 0.2
+      },
+      "contexte": 1000000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "reflexion_defaut": "medium"
+    },
+    {
+      "id": "anthropic:claude-sonnet-5-5",
+      "nom": "Claude Sonnet 5.5",
+      "prix": {
+        "entree": 2,
+        "sortie": 10,
+        "cache_lu": 0.1
+      },
+      "contexte": 1000000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "reflexion_defaut": "high"
+    },
+    {
+      "id": "anthropic:claude-haiku-5-5",
+      "nom": "Claude Haiku 5.5",
+      "prix": {
+        "entree": 0.1,
+        "sortie": 0.5,
+        "cache_lu": 0.01
+      },
+      "contexte": 1000000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "reflexion_defaut": "medium",
+      "note": "prix jusqu'à 100 000 tokens d'entrée ; au-delà : 0,50 / 2,50 $/M"
+    },
+    {
+      "id": "openai:gpt-6.3-astra",
+      "nom": "GPT-6.3 Astra",
+      "prix": {
+        "entree": 8,
+        "sortie": 40,
+        "cache_lu": 0.4
+      },
+      "contexte": 1050000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "note": "prix jusqu'à 272 000 tokens d'entrée"
+    },
+    {
+      "id": "openai:gpt-6.2-sol",
+      "nom": "GPT-6.2 Sol",
+      "prix": {
+        "entree": 2,
+        "sortie": 10,
+        "cache_lu": 0.1
+      },
+      "contexte": 1050000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "note": "prix jusqu'à 272 000 tokens d'entrée"
+    },
+    {
+      "id": "openai:gpt-6.1-terra",
+      "nom": "GPT-6.1 Terra",
+      "prix": {
+        "entree": 1,
+        "sortie": 5,
+        "cache_lu": 0.05
+      },
+      "contexte": 1050000,
+      "sortie_max": 128000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+      "note": "prix jusqu'à 272 000 tokens d'entrée"
+    },
+    {
+      "id": "gemini:gemini-4-carbon",
+      "nom": "Gemini 4 Carbon",
+      "prix": {
+        "entree": 4,
+        "sortie": 20,
+        "cache_lu": 0.2
+      },
+      "contexte": 1048576,
+      "sortie_max": 65536,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high"],
+      "reflexion_defaut": "medium"
+    },
+    {
+      "id": "gemini:gemini-4-neon",
+      "nom": "Gemini 4 Neon",
+      "prix": {
+        "entree": 3,
+        "sortie": 15,
+        "cache_lu": 0.15
+      },
+      "contexte": 1048576,
+      "sortie_max": 65536,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh"],
+      "reflexion_defaut": "high"
+    },
+    {
+      "id": "gemini:gemini-4-hydrogen",
+      "nom": "Gemini 4 Hydrogen",
+      "prix": {
+        "entree": 1.5,
+        "sortie": 7.5,
+        "cache_lu": 0.075
+      },
+      "contexte": 1048576,
+      "sortie_max": 65536,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh"],
+      "reflexion_defaut": "high"
+    },
+    {
+      "id": "mistral:mistral-large-4-0",
+      "nom": "Mistral Large 4",
+      "prix": {
+        "entree": 0.7,
+        "sortie": 2.1,
+        "cache_lu": 0.07
+      },
+      "contexte": 1000000,
+      "outils": true,
+      "niveaux_reflexion": []
+    },
+    {
+      "id": "mistral:mistral-large",
+      "nom": "Mistral Large 4",
+      "prix": {
+        "entree": 0.7,
+        "sortie": 2.1,
+        "cache_lu": 0.07
+      },
+      "contexte": 1000000,
+      "outils": true,
+      "niveaux_reflexion": []
+    },
+    {
+      "id": "mistral:mistral-small-2603",
+      "nom": "Mistral Small 4",
+      "prix": {
+        "entree": 0.15,
+        "sortie": 0.6
+      },
+      "contexte": 256000,
+      "outils": true,
+      "niveaux_reflexion": []
+    },
+    {
+      "id": "mistral:mistral-small-latest",
+      "nom": "Mistral Small 4",
+      "prix": {
+        "entree": 0.15,
+        "sortie": 0.6
+      },
+      "contexte": 256000,
+      "outils": true,
+      "niveaux_reflexion": []
+    },
+    {
+      "id": "groq:openai/gpt-oss-120b",
+      "nom": "GPT OSS 120B",
+      "prix": {
+        "entree": 0.33,
+        "sortie": 0.71,
+        "cache_lu": 0.17
+      },
+      "contexte": 131072,
+      "sortie_max": 65536,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high"]
+    },
+    {
+      "id": "groq:openai/gpt-oss-20b",
+      "nom": "GPT OSS 20B",
+      "prix": {
+        "entree": 0.17,
+        "sortie": 0.36,
+        "cache_lu": 0.09
+      },
+      "contexte": 131072,
+      "sortie_max": 65536,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high"]
+    },
+    {
+      "id": "groq:qwen/qwen3.8-27b",
+      "nom": "Qwen 3.8 27B",
+      "prix": {
+        "entree": 0.8,
+        "sortie": 4
+      },
+      "contexte": 131072,
+      "sortie_max": 16384,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high"]
+    },
+    {
+      "id": "xai:grok-4.7",
+      "nom": "Grok 4.7",
+      "prix": {
+        "entree": 2,
+        "sortie": 6,
+        "cache_lu": 0.5
+      },
+      "contexte": 500000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh"],
+      "reflexion_defaut": "high",
+      "note": "prix sous 200 000 tokens d'entrée ; au-delà : double"
+    },
+    {
+      "id": "xai:grok-4.3",
+      "nom": "Grok 4.3",
+      "prix": {
+        "entree": 1.25,
+        "sortie": 2.5,
+        "cache_lu": 0.2
+      },
+      "contexte": 1000000,
+      "outils": true,
+      "niveaux_reflexion": ["low", "medium", "high", "xhigh"],
+      "reflexion_defaut": "low",
+      "note": "prix sous 200 000 tokens d'entrée ; au-delà : double"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+[
+  {
+    "question": "Montant total des commandes par ville de client ?",
+    "colonnes": ["montant", "ville", "client_id"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT c.ville, sum(o.montant) AS montant FROM commandes o JOIN clients c USING (client_id) GROUP BY c.ville ORDER BY c.ville"
+  },
+  {
+    "question": "Commandes livrees par mois ?",
+    "colonnes": ["statut", "mois", "commande_id"],
+    "valeurs": ["livrée"],
+    "termes": ["Commande livrée"],
+    "metriques": [],
+    "sql": "SELECT mois, count(DISTINCT commande_id) AS commandes FROM commandes WHERE statut = 'livrée' GROUP BY mois ORDER BY mois"
+  },
+  {
+    "question": "Montant des commandes annulees a nimes ?",
+    "colonnes": ["montant", "statut", "ville", "client_id"],
+    "valeurs": ["annulée", "Nîmes"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(o.montant) AS montant FROM commandes o JOIN clients c USING (client_id) WHERE o.statut = 'annulée' AND c.ville = 'Nîmes'"
+  },
+  {
+    "question": "CA par famille de produit ?",
+    "colonnes": ["montant", "famille", "produit_id"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT p.famille, sum(o.montant) AS montant FROM commandes o JOIN produits p USING (produit_id) GROUP BY p.famille ORDER BY p.famille"
+  },
+  {
+    "question": "Combien de clients grand compte ?",
+    "colonnes": ["segment", "client_id"],
+    "valeurs": ["Grand compte"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT count(*) AS clients FROM clients WHERE segment = 'Grand compte'"
+  },
+  {
+    "question": "Prix moyen des produits electromenager ?",
+    "colonnes": ["prix", "famille"],
+    "valeurs": ["Électroménager"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT avg(prix) AS prix FROM produits WHERE famille = 'Électroménager'"
+  },
+  {
+    "question": "Commandes en attente en 2026-06 ?",
+    "colonnes": ["statut", "mois"],
+    "valeurs": ["en attente"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT count(DISTINCT commande_id) AS commandes FROM commandes WHERE statut = 'en attente' AND mois = '2026-06'"
+  },
+  {
+    "question": "Montant moyen par segment de client ?",
+    "colonnes": ["montant", "segment", "client_id"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT c.segment, avg(o.montant) AS montant FROM commandes o JOIN clients c USING (client_id) GROUP BY c.segment ORDER BY c.segment"
+  },
+  {
+    "question": "Quels commande_id sont en doublon ?",
+    "colonnes": ["commande_id"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT commande_id, count(*) AS lignes FROM commandes GROUP BY commande_id HAVING count(*) > 1 ORDER BY commande_id"
+  },
+  {
+    "question": "Montant des commandes de besancon en 2026-03 ?",
+    "colonnes": ["montant", "ville", "mois"],
+    "valeurs": ["Besançon"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT sum(o.montant) AS montant FROM commandes o JOIN clients c USING (client_id) WHERE c.ville = 'Besançon' AND o.mois = '2026-03'"
+  },
+  {
+    "question": "Nombre de commandes par statut ?",
+    "colonnes": ["statut", "commande_id"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT statut, count(DISTINCT commande_id) AS commandes FROM commandes GROUP BY statut ORDER BY statut"
+  },
+  {
+    "question": "Libelle des produits epicerie fine ?",
+    "colonnes": ["libelle", "famille", "produit_id"],
+    "valeurs": ["Épicerie fine"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT libelle FROM produits WHERE famille = 'Épicerie fine' ORDER BY libelle"
+  },
+  {
+    "question": "Montant des commandes d'orleans par famille ?",
+    "colonnes": ["montant", "ville", "famille"],
+    "valeurs": ["Orléans"],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT p.famille, sum(o.montant) AS montant FROM commandes o JOIN clients c USING (client_id) JOIN produits p USING (produit_id) WHERE c.ville = 'Orléans' GROUP BY p.famille ORDER BY p.famille"
+  },
+  {
+    "question": "Evolution mensuelle du nombre de commandes ?",
+    "colonnes": ["mois", "commande_id"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT mois, count(DISTINCT commande_id) AS commandes FROM commandes GROUP BY mois ORDER BY mois"
+  },
+  {
+    "question": "Quelle est la date de la derniere commande ?",
+    "colonnes": ["date_commande"],
+    "valeurs": [],
+    "termes": [],
+    "metriques": [],
+    "sql": "SELECT max(date_commande) AS derniere FROM commandes"
+  },
+  {
+    "question": "CA livre par segment de client ?",
+    "colonnes": ["montant", "segment", "statut", "client_id"],
+    "valeurs": ["livrée"],
+    "termes": [],
+    "metriques": ["montant_livre"],
+    "sql": "SELECT c.segment, sum(o.montant) AS montant FROM commandes o JOIN clients c USING (client_id) WHERE o.statut = 'livrée' GROUP BY c.segment ORDER BY c.segment"
+  }
+]

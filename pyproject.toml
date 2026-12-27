@@ -1,0 +1,87 @@
+[project]
+name = "constat"
+version = "0.1.0"
+description = "Harnais d'analyse de données : un agent LangGraph en Python, une interface React."
+requires-python = ">=3.13"
+dependencies = ["constat-agent"]
+
+[tool.uv]
+# La racine n'est pas un paquet : elle ne porte que l'outillage et la liste des agents.
+package = false
+
+# orjson : aucune version n'est saine au 2026-12-27. La 3.11 a trois failles sans correctif
+# (GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86, GHSA-xx49-6mph-j9xm) ; les 3.12 et 3.13 en ont une de plus
+# (GHSA-gxwc-9pfr-x84p). Avant la 3.11.6, une autre encore (GHSA-hx9q-6w63-j58v). On reste donc en 3.11.
+# À retirer dès qu'une version corrigée sort.
+constraint-dependencies = ["orjson<3.12"]
+
+[tool.uv.workspace]
+members = ["apps/*/agent"]
+
+[tool.uv.sources]
+constat-agent = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+# Le code de chaque agent est en `src/` : Ruff y reconnaît les imports de l'app.
+src = ["apps/*/agent/src"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F",  # pycodestyle, pyflakes
+  "I",            # tri des imports
+  "UP",           # syntaxe Python moderne
+  "B",            # bugs probables
+  "SIM",          # simplifications
+  "C4",           # compréhensions
+  "PTH",          # pathlib plutôt que os.path
+  "N",            # nommage
+  "ASYNC",        # appels bloquants dans du code async
+  "TID",          # imports interdits (voir banned-api)
+  "RUF",
+]
+# ruff format gère la longueur ; les prompts longs restent tolérés.
+ignore = ["E501"]
+
+# API d'avant LangChain 1.0 : les modèles les proposent encore de mémoire.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"langgraph.prebuilt.create_react_agent".msg = "Utiliser `langchain.agents.create_agent` (LangChain 1.x)."
+"langchain_classic".msg = "API héritée d'avant LangChain 1.0 : utiliser `langchain` 1.x ou LangGraph."
+"langchain.chains".msg = "Les chaînes héritées ont quitté `langchain` 1.x : utiliser `create_agent` ou LangGraph."
+"langchain_community".msg = "Préférer le paquet d'intégration dédié (`langchain-<fournisseur>`). Sinon, justifier dans une décision."
+"dotenv".msg = "`langgraph dev` charge déjà le `.env` de l'app : ne pas le lire depuis le code."
+
+# Section lue par Pyright (LSP de Claude) et basedpyright (CLI).
+[tool.pyright]
+include = ["apps"]
+exclude = ["**/.venv", "**/node_modules", "**/dist", "**/.langgraph_api"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["apps"]
+# importlib : deux apps peuvent avoir chacune un `tests/test_graph.py`.
+# Les evals appellent un vrai modèle : elles se lancent à la demande, avec `-m eval`.
+# `-n 4` (pytest-xdist) : quatre processus par défaut, pour que plusieurs sessions puissent lancer
+# leurs tests en même temps sans saturer la machine. `-n 8` pour une suite complète seule,
+# `-n 0` pour déboguer un test. Les evals restent en série (`scripts/evals.sh`).
+# `lent` : rend un vrai support de bout en bout ; hors de la suite courante, lancer avec `-m lent`.
+addopts = "--import-mode=importlib -m 'not eval and not lent' -n 4"
+markers = [
+    "eval: appelle un vrai modèle (réseau, clé d'API, coût). Lancer avec `-m eval`.",
+    "lent: rend un vrai support de bout en bout. Hors de la suite courante : `-m lent`.",
+]
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.1",
+    "hypothesis>=6.170.40",
+    "langsmith[pytest]>=0.14.17",
+    "langgraph-cli[inmem]>=0.4.32",
+    "pytest>=9.1.1",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.16.10",
+]

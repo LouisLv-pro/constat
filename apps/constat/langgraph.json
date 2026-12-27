@@ -1,0 +1,25 @@
+{
+  "dependencies": ["./agent"],
+  "graphs": {
+    "agent": "./agent/src/constat/graph.py:make_graph",
+    "projet": "./agent/src/constat/graphe_projet.py:make_graphe_projet",
+    "assistant": "./agent/src/constat/assistant.py:make_assistant"
+  },
+  "http": {
+    "app": "./agent/src/constat/routes.py:app",
+    "cors": {
+      "allow_origins": [],
+      "allow_origin_regex": "^http://(localhost|127\\.0\\.0\\.1)(:\\d+)?$",
+      "allow_methods": ["*"],
+      "allow_headers": ["*"]
+    }
+  },
+  "env": {
+    "LANGSMITH_TRACING": "false",
+    "LANGSMITH_PROJECT": "constat",
+    "CONSTAT_JEV_COMPOSITION": "actif",
+    "CONSTAT_JEV_GABARIT": "actif",
+    "CONSTAT_JEV_A_ENREGISTRER": "actif",
+    "CONSTAT_JEV_TRAME": "actif"
+  }
+}

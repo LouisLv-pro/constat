@@ -1,0 +1,50 @@
+[
+  {
+    "de": "commandes.client_id",
+    "vers": "clients.client_id",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  },
+  {
+    "de": "commandes.magasin_id",
+    "vers": "magasins.magasin_id",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  },
+  {
+    "de": "commandes.code_promo",
+    "vers": "campagnes.code_promo",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  },
+  {
+    "de": "lignes_commande.commande_id",
+    "vers": "commandes.commande_id",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  },
+  {
+    "de": "lignes_commande.produit_id",
+    "vers": "produits.produit_id",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  },
+  {
+    "de": "produits.fournisseur_id",
+    "vers": "fournisseurs.fournisseur_id",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  },
+  {
+    "de": "retours.ligne_commande_id",
+    "vers": "lignes_commande.ligne_commande_id",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  },
+  {
+    "de": "objectifs.magasin_id",
+    "vers": "magasins.magasin_id",
+    "cardinalite": "n-1",
+    "statut": "confirmee"
+  }
+]

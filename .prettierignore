@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.venv/
+.langgraph_api/
+pnpm-lock.yaml
+uv.lock
+LICENSE.md
+apps/*/web/e2e/.resultats/

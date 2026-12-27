@@ -1,0 +1,13 @@
+[
+  {
+    "id": "taux_de_marge",
+    "libelle": "Taux de marge",
+    "description": "Part du chiffre d'affaires qui reste en marge.",
+    "table": "ventes",
+    "expression": "sum(marge) / sum(ca)",
+    "filtre": "",
+    "unite": "%",
+    "polarite": "HIGHER_IS_BETTER",
+    "synonymes": ["marge en pourcentage"]
+  }
+]

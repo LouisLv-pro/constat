@@ -1,0 +1,8 @@
+packages:
+  - "apps/*/web"
+
+# Correctifs de sécurité que les dépendances n'acceptent pas encore.
+# À retirer quand eslint accepte minimatch 11 et que @google/design.md passe à zod 4.
+overrides:
+  minimatch: ^11.0.8
+  zod: ^4.6.6

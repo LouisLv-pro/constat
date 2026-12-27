@@ -1,0 +1,285 @@
+{
+  "magasins": {
+    "titre": "Magasins Orvane",
+    "description": "Réseau de magasins physiques de la maison Orvane, données fictives.",
+    "grain": "Un magasin",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["magasin_id"],
+    "colonnes": [
+      { "nom": "magasin_id", "libelle": "Identifiant", "description": "Identifiant du magasin." },
+      { "nom": "nom", "libelle": "Nom", "description": "Nom du point de vente." },
+      { "nom": "ville", "libelle": "Ville", "description": "Ville du magasin." },
+      { "nom": "region", "libelle": "Région", "description": "Région française du magasin." },
+      {
+        "nom": "format",
+        "libelle": "Format",
+        "description": "Format du magasin : boutique, standard ou flagship."
+      },
+      {
+        "nom": "surface_m2",
+        "libelle": "Surface",
+        "description": "Surface de vente en mètres carrés.",
+        "unite": "m2"
+      },
+      {
+        "nom": "date_ouverture",
+        "libelle": "Date d'ouverture",
+        "description": "Date d'ouverture du magasin."
+      }
+    ]
+  },
+  "fournisseurs": {
+    "titre": "Fournisseurs Orvane",
+    "description": "Fournisseurs des gammes de thés et d'épicerie fine, données fictives.",
+    "grain": "Un fournisseur",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["fournisseur_id"],
+    "colonnes": [
+      {
+        "nom": "fournisseur_id",
+        "libelle": "Identifiant",
+        "description": "Identifiant du fournisseur."
+      },
+      { "nom": "nom", "libelle": "Nom", "description": "Nom du fournisseur." },
+      { "nom": "pays", "libelle": "Pays", "description": "Pays du fournisseur." },
+      {
+        "nom": "categorie_principale",
+        "libelle": "Catégorie principale",
+        "description": "Catégorie de produits principalement fournie."
+      },
+      {
+        "nom": "delai_moyen_jours",
+        "libelle": "Délai moyen",
+        "description": "Délai moyen de livraison en jours.",
+        "unite": "j"
+      }
+    ]
+  },
+  "produits": {
+    "titre": "Catalogue Orvane",
+    "description": "Catalogue des produits vendus par la maison Orvane, données fictives.",
+    "grain": "Un produit",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["produit_id"],
+    "colonnes": [
+      { "nom": "produit_id", "libelle": "Identifiant", "description": "Identifiant du produit." },
+      { "nom": "nom", "libelle": "Nom", "description": "Nom du produit." },
+      { "nom": "categorie", "libelle": "Catégorie", "description": "Catégorie du produit." },
+      {
+        "nom": "sous_categorie",
+        "libelle": "Sous-catégorie",
+        "description": "Sous-catégorie du produit."
+      },
+      {
+        "nom": "gamme",
+        "libelle": "Gamme",
+        "description": "Gamme du produit : Essentiel, Signature, Prestige ou Collection."
+      },
+      {
+        "nom": "prix_catalogue",
+        "libelle": "Prix catalogue",
+        "description": "Prix catalogue hors taxes du produit.",
+        "unite": "EUR"
+      },
+      {
+        "nom": "cout_unitaire",
+        "libelle": "Coût unitaire",
+        "description": "Coût d'achat unitaire du produit.",
+        "unite": "EUR"
+      },
+      {
+        "nom": "fournisseur_id",
+        "libelle": "Fournisseur",
+        "description": "Fournisseur du produit."
+      }
+    ]
+  },
+  "clients": {
+    "titre": "Clients Orvane",
+    "description": "Clients de la maison Orvane, avec une adresse électronique fictive marquée sensible.",
+    "grain": "Un client",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["client_id"],
+    "colonnes": [
+      { "nom": "client_id", "libelle": "Identifiant", "description": "Identifiant du client." },
+      { "nom": "segment", "libelle": "Segment", "description": "Segment commercial du client." },
+      { "nom": "region", "libelle": "Région", "description": "Région du client." },
+      {
+        "nom": "date_inscription",
+        "libelle": "Date d'inscription",
+        "description": "Date d'inscription du client."
+      },
+      {
+        "nom": "canal_acquisition",
+        "libelle": "Canal d'acquisition",
+        "description": "Canal par lequel le client a été acquis."
+      },
+      {
+        "nom": "tranche_age",
+        "libelle": "Tranche d'âge",
+        "description": "Tranche d'âge du client."
+      },
+      {
+        "nom": "email",
+        "libelle": "Adresse électronique",
+        "description": "Adresse électronique fictive du client.",
+        "sensible": true
+      }
+    ]
+  },
+  "commandes": {
+    "titre": "Commandes Orvane",
+    "description": "Commandes en magasin et sur le site de la maison Orvane, sur trois ans.",
+    "grain": "Une commande",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["commande_id"],
+    "colonnes": [
+      {
+        "nom": "commande_id",
+        "libelle": "Identifiant",
+        "description": "Identifiant de la commande."
+      },
+      { "nom": "date", "libelle": "Date", "description": "Date de la commande." },
+      { "nom": "client_id", "libelle": "Client", "description": "Client qui a passé la commande." },
+      {
+        "nom": "magasin_id",
+        "libelle": "Magasin",
+        "description": "Magasin de la commande, vide pour le site."
+      },
+      { "nom": "canal", "libelle": "Canal", "description": "Canal de vente : magasin ou web." },
+      { "nom": "statut", "libelle": "Statut", "description": "Statut de la commande." },
+      {
+        "nom": "code_promo",
+        "libelle": "Code promo",
+        "description": "Code de la campagne promotionnelle appliquée, vide sinon."
+      },
+      {
+        "nom": "montant_ht",
+        "libelle": "Montant hors taxes",
+        "description": "Montant hors taxes de la commande.",
+        "unite": "EUR"
+      }
+    ]
+  },
+  "lignes_commande": {
+    "titre": "Lignes de commande Orvane",
+    "description": "Détail des produits commandés, avec le coût unitaire et l'indicateur de retour.",
+    "grain": "Une ligne de commande",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["ligne_commande_id"],
+    "colonnes": [
+      {
+        "nom": "ligne_commande_id",
+        "libelle": "Identifiant",
+        "description": "Identifiant de la ligne de commande."
+      },
+      {
+        "nom": "commande_id",
+        "libelle": "Commande",
+        "description": "Commande à laquelle appartient la ligne."
+      },
+      { "nom": "produit_id", "libelle": "Produit", "description": "Produit vendu sur la ligne." },
+      { "nom": "quantite", "libelle": "Quantité", "description": "Nombre d'unités vendues." },
+      {
+        "nom": "prix_unitaire",
+        "libelle": "Prix unitaire",
+        "description": "Prix unitaire payé après remise.",
+        "unite": "EUR"
+      },
+      {
+        "nom": "cout_unitaire",
+        "libelle": "Coût unitaire",
+        "description": "Coût unitaire du produit au moment de la vente.",
+        "unite": "EUR"
+      },
+      {
+        "nom": "remise",
+        "libelle": "Remise",
+        "description": "Taux de remise appliqué à la ligne, entre 0 et 0,5."
+      },
+      {
+        "nom": "retourne",
+        "libelle": "Retournée",
+        "description": "Vaut 1 si la ligne a été retournée, 0 sinon."
+      }
+    ]
+  },
+  "retours": {
+    "titre": "Retours Orvane",
+    "description": "Retours de lignes de commande, avec leur motif.",
+    "grain": "Un retour",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["retour_id"],
+    "colonnes": [
+      { "nom": "retour_id", "libelle": "Identifiant", "description": "Identifiant du retour." },
+      {
+        "nom": "ligne_commande_id",
+        "libelle": "Ligne de commande",
+        "description": "Ligne de commande retournée."
+      },
+      { "nom": "date", "libelle": "Date", "description": "Date du retour." },
+      { "nom": "motif", "libelle": "Motif", "description": "Motif invoqué pour le retour." }
+    ]
+  },
+  "campagnes": {
+    "titre": "Campagnes Orvane",
+    "description": "Campagnes promotionnelles de la maison Orvane, avec leur code promo.",
+    "grain": "Une campagne",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["campagne_id"],
+    "colonnes": [
+      {
+        "nom": "campagne_id",
+        "libelle": "Identifiant",
+        "description": "Identifiant de la campagne."
+      },
+      {
+        "nom": "code_promo",
+        "libelle": "Code promo",
+        "description": "Code promotionnel de la campagne."
+      },
+      { "nom": "nom", "libelle": "Nom", "description": "Nom de la campagne." },
+      { "nom": "canal", "libelle": "Canal", "description": "Canal visé par la campagne." },
+      { "nom": "date_debut", "libelle": "Début", "description": "Premier jour de la campagne." },
+      { "nom": "date_fin", "libelle": "Fin", "description": "Dernier jour de la campagne." },
+      {
+        "nom": "budget",
+        "libelle": "Budget",
+        "description": "Budget alloué à la campagne.",
+        "unite": "EUR"
+      }
+    ]
+  },
+  "objectifs": {
+    "titre": "Objectifs par magasin",
+    "description": "Objectifs mensuels de chiffre d'affaires par magasin et réalisé constaté.",
+    "grain": "Un magasin et un mois",
+    "origine": "Exemple fourni avec constat",
+    "cle": ["objectif_id"],
+    "colonnes": [
+      {
+        "nom": "objectif_id",
+        "libelle": "Identifiant",
+        "description": "Identifiant de la ligne d'objectif."
+      },
+      {
+        "nom": "magasin_id",
+        "libelle": "Magasin",
+        "description": "Magasin concerné par l'objectif."
+      },
+      { "nom": "mois", "libelle": "Mois", "description": "Premier jour du mois de l'objectif." },
+      {
+        "nom": "objectif_ca",
+        "libelle": "Objectif de chiffre d'affaires",
+        "description": "Objectif mensuel de chiffre d'affaires du magasin.",
+        "unite": "EUR"
+      },
+      {
+        "nom": "realise_ca",
+        "libelle": "Chiffre d'affaires réalisé",
+        "description": "Chiffre d'affaires réalisé par le magasin sur le mois.",
+        "unite": "EUR"
+      }
+    ]
+  }
+}

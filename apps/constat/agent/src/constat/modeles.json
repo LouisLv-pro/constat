@@ -1,0 +1,29 @@
+[
+  {
+    "id": "openrouter:anthropic/claude-sonnet-5.5",
+    "nom": "Claude Sonnet 5.5",
+    "statut": "courant",
+    "prix": { "entree": 3.0, "cache_lu": 0.3, "sortie": 15.0 },
+    "contexte": 1000000,
+    "sortie_max": 128000,
+    "cache": "explicite",
+    "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+    "reflexion_defaut": "high"
+  },
+  {
+    "id": "anthropic:claude-haiku-5-5",
+    "nom": "Claude Haiku 5.5",
+    "statut": "courant",
+    "prix": { "entree": 0.1, "cache_lu": 0.01, "sortie": 0.5 },
+    "cache": "explicite",
+    "reflexion_liee": true,
+    "niveaux_reflexion": ["low", "medium", "high", "xhigh", "max"],
+    "reflexion_defaut": "medium"
+  },
+  {
+    "id": "deepseek:deepseek-chat",
+    "nom": "DeepSeek Chat",
+    "statut": "courant",
+    "cache": "automatique"
+  }
+]

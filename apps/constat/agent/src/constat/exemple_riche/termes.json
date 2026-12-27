@@ -1,0 +1,51 @@
+[
+  {
+    "terme": "Chiffre d'affaires",
+    "definition": "Somme des montants payés des lignes de commande, remises comprises.",
+    "synonymes": ["CA", "ventes"],
+    "formule": "sum(quantite * prix_unitaire)",
+    "colonnes": ["lignes_commande.quantite", "lignes_commande.prix_unitaire"]
+  },
+  {
+    "terme": "Marge brute",
+    "definition": "Chiffre d'affaires moins le coût des produits vendus.",
+    "synonymes": ["marge"],
+    "formule": "sum(quantite * (prix_unitaire - cout_unitaire))",
+    "colonnes": ["lignes_commande.prix_unitaire", "lignes_commande.cout_unitaire"]
+  },
+  {
+    "terme": "Panier moyen",
+    "definition": "Montant moyen hors taxes d'une commande.",
+    "synonymes": ["ticket moyen"],
+    "formule": "avg(montant_ht)",
+    "colonnes": ["commandes.montant_ht"]
+  },
+  {
+    "terme": "Taux de retour",
+    "definition": "Part des lignes de commande qui ont été retournées.",
+    "synonymes": ["taux de retours"],
+    "formule": "sum(retourne) / count(*)",
+    "colonnes": ["lignes_commande.retourne"]
+  },
+  {
+    "terme": "Atteinte de l'objectif",
+    "definition": "Rapport entre le chiffre d'affaires réalisé et l'objectif du mois par magasin.",
+    "synonymes": ["réalisation de l'objectif"],
+    "formule": "sum(realise_ca) / sum(objectif_ca)",
+    "colonnes": ["objectifs.objectif_ca", "objectifs.realise_ca"]
+  },
+  {
+    "terme": "Code promo",
+    "definition": "Code d'une campagne promotionnelle appliqué à une commande pendant sa période.",
+    "synonymes": ["promotion", "campagne"],
+    "formule": "",
+    "colonnes": ["commandes.code_promo", "campagnes.code_promo"]
+  },
+  {
+    "terme": "Région",
+    "definition": "Région française du magasin ou du client.",
+    "synonymes": ["zone"],
+    "formule": "",
+    "colonnes": ["magasins.region", "clients.region"]
+  }
+]
