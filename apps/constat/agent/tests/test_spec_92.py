@@ -1128,8 +1128,8 @@ Applique les notes de « Mémoire du projet ». Ce que l'utilisateur t'apprend d
 Source jointe : résume-la, pose 1 à 3 questions d'une phrase sur « À préciser » ; n'enregistre qu'après réponse."""
 
 
-# Plafonds : décision 0037 (spec 112).
-@pytest.mark.parametrize(("mesure_compilee", "plafond"), [(False, 10_400), (True, 11_200)])
+# Plafonds : décision 0041 (spec 115).
+@pytest.mark.parametrize(("mesure_compilee", "plafond"), [(False, 10_800), (True, 11_600)])
 def test_le_quatrieme_outil_et_le_prompt_tiennent_sous_le_plafond(
     tmp_path, monkeypatch, mesure_compilee, plafond
 ):
@@ -1140,6 +1140,7 @@ def test_le_quatrieme_outil_et_le_prompt_tiennent_sous_le_plafond(
 
     assert list(schemas) == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",

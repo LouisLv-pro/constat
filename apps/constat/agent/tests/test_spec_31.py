@@ -35,7 +35,7 @@ from constat.graph import build_agent
 from constat.prompts import SYSTEM_PROMPT
 from constat.tools import creer_outils
 
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 
 TITRE = "sections[0].diapositives[0].titre"
 SOUS_TITRE = "sections[0].diapositives[0].sous_titre"
@@ -1391,7 +1391,7 @@ def test_creer_outils_et_build_agent_transmettent_le_classifieur_a_composer_supp
     outils = importlib.import_module("constat.tools").creer_outils(
         projet_baisse.racine, classifieur=classifieur
     )
-    assert len(outils) == 6  # spec 112 : `composer_tableau_de_bord`
+    assert len(outils) == 7  # spec 115 : `relire`
 
     demande = demande_unique("ca-baisse", "Le CA marque le pas")
     modele = faux_modele(appel_outil("composer_support", demande), reponse("Le support est prêt."))
@@ -1421,7 +1421,7 @@ def test_le_module_sens_expose_phrases_a_classer():
 
 def test_les_cinq_outils_restent_inchanges_et_le_contexte_fixe_reste_sous_son_plafond(tmp_path):
     # Bug attrapé : la spec 31 ajoute un outil, un argument au schéma de `composer_support`, ou
-    # allonge le prompt système au-delà de 10 400 caractères.
+    # allonge le prompt système au-delà de 10 800 caractères.
     outils = creer_outils(tmp_path)
     assert sorted(o.name for o in outils) == [
         "afficher",
@@ -1430,6 +1430,7 @@ def test_les_cinq_outils_restent_inchanges_et_le_contexte_fixe_reste_sous_son_pl
         "enregistrer",
         "interroger",
         "memoriser",
+        "relire",
     ]
 
     schemas = sum(

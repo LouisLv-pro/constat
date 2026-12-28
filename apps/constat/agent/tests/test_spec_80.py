@@ -43,8 +43,8 @@ t: ModuleType = importlib.util.module_from_spec(_spec)
 sys.modules["t79_aides_80"] = t
 _spec.loader.exec_module(t)
 
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
-PLAFOND_CONTEXTE_FIXE_MESURE = 11_200  # mesure compilée active (décision 0037, spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
+PLAFOND_CONTEXTE_FIXE_MESURE = 11_600  # mesure compilée active (décision 0041, spec 115)
 OUVERTURE = "Une analyse à une seule mesure ouvrirait aussi : "
 
 

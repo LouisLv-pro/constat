@@ -66,8 +66,8 @@ DISPOSITIONS = (
     "pleine_largeur",
     "actions_leviers",
 )
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
-PLAFOND_CONTEXTE_FIXE_MESURE = 11_200  # mesure compilée active (décision 0037, spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
+PLAFOND_CONTEXTE_FIXE_MESURE = 11_600  # mesure compilée active (décision 0041, spec 115)
 COLONNES = ("zone_qzx", "ville_qzx", "mois_qzx", "montant_qzx", "taux_qzx", "marge_qzx")
 NOMS_DE_COLONNES = ("zone_qzx", "ville_qzx", "mois_qzx", "montant_qzx", "taux_qzx", "marge_qzx")
 

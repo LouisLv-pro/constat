@@ -30,7 +30,7 @@ from constat.projets import ErreurProjet
 from constat.prompts import SYSTEM_PROMPT
 from constat.tools import creer_outils
 
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 REFUS_MODELE_LOCAL = "Projet sensible : choisis un modèle local."
 REFUS_TRACES = "Projet sensible : coupe les traces LangSmith avant de continuer."
 SECRET_LOCAL = "sk-loc-Qzx9SecretOllama42"
@@ -734,7 +734,7 @@ def test_contexte_fixe_inchange_et_sous_plafond_dans_un_projet_sensible(
     graphe, projet, fabrique, defaut
 ):
     # Bug attrapé : la spec allonge le prompt système pour parler du mode sensible ou ajoute un
-    # un outil de plus : le contexte fixe dépasse son plafond de 10 400 caractères.
+    # un outil de plus : le contexte fixe dépasse son plafond de 10 800 caractères.
     marquer_sensible(graphe, projet.id, True)
     agent = build_agent(defaut, InMemorySaver(), racine=projet.racine)
 
@@ -752,6 +752,7 @@ def test_contexte_fixe_inchange_et_sous_plafond_dans_un_projet_sensible(
         "enregistrer",
         "interroger",
         "memoriser",
+        "relire",
     ]
     references = {
         s["function"]["name"]: s

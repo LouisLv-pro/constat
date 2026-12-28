@@ -57,6 +57,7 @@ def test_les_deux_versions_d_interroger_gardent_le_meme_nom_et_cinq_outils(
 
     assert [o.name for o in creer_outils(tmp_path)] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",

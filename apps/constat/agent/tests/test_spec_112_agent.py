@@ -832,7 +832,7 @@ def test_une_demande_qui_ne_parle_pas_d_un_tableau_de_bord_ne_recoit_aucune_tram
 # --- Contexte fixe ---------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("mesure_compilee", "plafond"), [(False, 10_400), (True, 11_200)])
+@pytest.mark.parametrize(("mesure_compilee", "plafond"), [(False, 10_800), (True, 11_600)])
 def test_le_nouvel_outil_et_sa_consigne_tiennent_sous_le_plafond_sans_le_catalogue(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mesure_compilee: bool, plafond: int
 ) -> None:

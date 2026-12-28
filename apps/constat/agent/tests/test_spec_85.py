@@ -44,8 +44,8 @@ from constat.tools import creer_outils
 
 GABARITS = ("synthese", "chiffre_heros", "preuve", "comparaison", "recommandation")
 STRUCTURE = ("couverture", "sommaire", "intercalaire", "conclusion")
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
-PLAFOND_CONTEXTE_FIXE_MESURE = 11_200  # mesure compilée active (décision 0037, spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
+PLAFOND_CONTEXTE_FIXE_MESURE = 11_600  # mesure compilée active (décision 0041, spec 115)
 MOTEUR = "gabarits et graphiques sont choisis par le moteur"
 LIGNE_ZERO = "ligne commence à 1 : ligne 0 n'existe pas"
 COLONNES = ("zone_qzx", "ville_qzx", "mois_qzx", "montant_qzx", "taux_qzx", "marge_qzx")

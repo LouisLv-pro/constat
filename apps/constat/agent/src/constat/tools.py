@@ -5,7 +5,7 @@ modèle ne donne jamais de chemin. La docstring de chaque outil est lue par le m
 """
 
 import contextlib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Annotated, Any, Literal, NotRequired
 
@@ -141,13 +141,13 @@ def _retirer_inconnus(elements: Sequence[Any], type_: type, chemin: str) -> list
     return retires
 
 
-def _requetes_du_message(messages: Sequence[Any]) -> list[Any]:
-    """Les appels à `interroger` de ces messages, dans l'ordre."""
+def _analyses_demandees(messages: Sequence[Any]) -> list[tuple[str, Any]]:
+    """`(id d'analyse, appel)` de chaque `interroger` ou `relire` de ces messages, dans l'ordre."""
     return [
-        a
+        (str(a["args"].get(requetes.ID_D_ANALYSE[a["name"]])), a)
         for m in messages
         for a in getattr(m, "tool_calls", None) or []
-        if a["name"] == "interroger" and isinstance(a.get("args"), dict)
+        if a["name"] in requetes.ID_D_ANALYSE and isinstance(a.get("args"), dict)
     ]
 
 
@@ -161,16 +161,28 @@ def _tableaux_du_message(messages: Sequence[Any]) -> list[Any]:
     ]
 
 
-def _sql_du_fil(messages: Sequence[Any], analyse: str) -> str | None:
+def _sql_du_fil(
+    messages: Sequence[Any], analyse: str, enregistre: Callable[[], str | None]
+) -> str | None:
     """Spec 109 : la requête de la dernière réussite d'`interroger` sous cet id dans ce fil ; `None`
-    si aucune (décomposition du code) ou si le code l'a écrite (mesure compilée)."""
-    refuses = {
-        m.tool_call_id for m in messages if isinstance(m, ToolMessage) and m.status == "error"
-    }
-    for appel in reversed(_requetes_du_message(messages)):
-        if appel["args"].get("id") == analyse and appel["id"] not in refuses:
-            sql = appel["args"].get("sql")
-            return sql if isinstance(sql, str) else None
+    si aucune (décomposition du code) ou si le code l'a écrite (mesure compilée).
+    Spec 115 : après un `relire`, le SQL `enregistre` s'il est encore celui que le fil a relu, sinon
+    une chaîne vide, qui diffère de toute requête. `/pourquoi` réécrit une décomposition sans appel
+    d'outil : elle ne se compare pas."""
+    if analyse.startswith(decomposition.PREFIXE):
+        return None
+    retours = {m.tool_call_id: m for m in messages if isinstance(m, ToolMessage)}
+    for id_, appel in reversed(_analyses_demandees(messages)):
+        retour = retours.get(appel["id"])
+        if id_ != analyse or (retour is not None and retour.status == "error"):
+            continue
+        if appel["name"] == "relire":
+            artefact = retour.artifact if retour is not None else None
+            relue = artefact.get("requete") if isinstance(artefact, dict) else None
+            sql = enregistre()
+            return sql if relue == requetes.empreinte_requete(sql) else ""
+        sql = appel["args"].get("sql")
+        return sql if isinstance(sql, str) else None
     return None
 
 
@@ -179,7 +191,7 @@ def creer_outils(
     classifieur: Any = None,
     fabrique: compositeur.FabriqueModeles | None = None,
 ) -> list[BaseTool]:
-    """Les six outils de l'agent, branchés sur le dossier des données `racine`.
+    """Les sept outils de l'agent, branchés sur le dossier des données `racine`.
 
     `classifieur` (Jev, spec 31 partie 2) est passé à `composer_support` et, spec 112, à
     `composer_tableau_de_bord` ; `None` le coupe.
@@ -187,6 +199,33 @@ def creer_outils(
     `config.COMPOSITEUR` l'est (lu ici) ; sans elle, `composer_support` est celui d'avant.
     Spec 50 : `interroger` ne déclare `mesure` que si `config.MESURE_COMPILEE` est actif ; coupé,
     son schéma et sa docstring sont ceux d'avant, au caractère près."""
+
+    def analyse_lue(
+        id: str, resultat: Resultat, runtime: ToolRuntime, requete: str | None = None
+    ) -> Command:
+        """La réussite d'`interroger` ou de `relire` : le modèle a cette analyse sous les yeux.
+        `requete` : l'empreinte de la requête relue, que `_sql_du_fil` compare plus tard."""
+        # Spec 76 : après une réussite, les graphiques possibles, une dernière ligne.
+        possibles = supports.graphiques_possibles(racine, _projet(runtime), id)
+        # Spec 80 : plusieurs mesures ? Les compositions qu'une seule ouvrirait, noms seulement.
+        ouvertes = supports.graphiques_une_mesure(racine, _projet(runtime), id)
+        if ouvertes:
+            possibles += f" Une analyse à une seule mesure ouvrirait aussi : {', '.join(ouvertes)}."
+        # Spec 74 : le message garde son artefact (avertissements classés) pour l'interface.
+        message = _message(resultat, runtime)
+        message.content = f"{resultat.texte}\nGraphiques possibles : {possibles}"
+        if requete is not None:
+            message.artifact = {**(message.artifact or {}), "requete": requete}
+        # Spec 40 : l'analyse réussie entre dans le fil ; un refus n'ajoute rien.
+        update: dict[str, Any] = {"analyses_du_fil": [id], "messages": [message]}
+        if resultat.avertissements is not None and runtime.tool_call_id:
+            update["avertissements_outils"] = {runtime.tool_call_id: resultat.avertissements}
+        return Command(update=update)
+
+    def sql_du_fil(messages: Sequence[Any], analyse: str, runtime: ToolRuntime) -> str | None:
+        return _sql_du_fil(
+            messages, analyse, lambda: requetes.requete_de(racine, _projet(runtime), analyse)
+        )
 
     def executer_interroger(
         sql: str | None,
@@ -236,22 +275,7 @@ def creer_outils(
             resultat = requetes.interroger(
                 racine, _projet(runtime), sql, id, description, mesure=mesure
             )
-        if not resultat.ok:
-            return _message(resultat, runtime)
-        # Spec 76 : après une réussite, les graphiques possibles, une dernière ligne.
-        possibles = supports.graphiques_possibles(racine, _projet(runtime), id)
-        # Spec 80 : plusieurs mesures ? Les compositions qu'une seule ouvrirait, noms seulement.
-        ouvertes = supports.graphiques_une_mesure(racine, _projet(runtime), id)
-        if ouvertes:
-            possibles += f" Une analyse à une seule mesure ouvrirait aussi : {', '.join(ouvertes)}."
-        # Spec 74 : le message garde son artefact (avertissements classés) pour l'interface.
-        message = _message(resultat, runtime)
-        message.content = f"{resultat.texte}\nGraphiques possibles : {possibles}"
-        # Spec 40 : l'analyse réussie entre dans le fil ; un refus n'ajoute rien.
-        update: dict[str, Any] = {"analyses_du_fil": [id], "messages": [message]}
-        if resultat.avertissements is not None and runtime.tool_call_id:
-            update["avertissements_outils"] = {runtime.tool_call_id: resultat.avertissements}
-        return Command(update=update)
+        return analyse_lue(id, resultat, runtime) if resultat.ok else _message(resultat, runtime)
 
     compositeur_actif = config.COMPOSITEUR and fabrique is not None
 
@@ -297,6 +321,26 @@ def creer_outils(
             return executer_interroger(sql, id, description, runtime)
 
     @tool
+    def relire(analyse: str, runtime: ToolRuntime) -> Command | ToolMessage:
+        """Rend le résultat d'une analyse déjà calculée, même dans une autre conversation. Ses
+        valeurs se citent et s'affichent ensuite.
+
+        - analyse : son id.
+        """
+        messages = runtime.state.get("messages") or []
+        if any(
+            a["name"] == "interroger" for i, a in _analyses_demandees(messages[-1:]) if i == analyse
+        ):
+            refus = f"Refusé : {analyse} est recalculée dans ce même message. Attends son résultat."
+            return _message(Resultat(False, refus), runtime)
+        with journal.dans_le_fil(journal.fil_courant()):  # une analyse périmée est recalculée
+            resultat = requetes.relire(racine, _projet(runtime), analyse)
+        if not resultat.ok:
+            return _message(resultat, runtime)
+        sql = requetes.requete_de(racine, _projet(runtime), analyse)
+        return analyse_lue(analyse, resultat, runtime, requetes.empreinte_requete(sql))
+
+    @tool
     def afficher(
         analyse: str,
         runtime: ToolRuntime,
@@ -313,7 +357,7 @@ def creer_outils(
         appel = runtime.tool_call_id or ""
         messages = runtime.state.get("messages") or []
         # Les outils d'un même message tournent ensemble : l'analyse serait lue à moitié réécrite.
-        recalculees = {str(a["args"].get("id")) for a in _requetes_du_message(messages[-1:])}
+        recalculees = {i for i, _ in _analyses_demandees(messages[-1:])}
         resultat, reference = affichages.creer(
             racine,
             _projet(runtime),
@@ -322,7 +366,7 @@ def creer_outils(
             mesures or (),
             analyses_du_fil=runtime.state.get("analyses_du_fil"),
             recalculees=recalculees,
-            sql_du_fil=_sql_du_fil(messages, analyse),
+            sql_du_fil=sql_du_fil(messages, analyse, runtime),
             appel=f"{journal.fil_courant()}/{appel}",
         )
         message = _message(resultat, runtime)
@@ -493,7 +537,7 @@ def creer_outils(
             )
             return _message(Resultat(False, refus), runtime)
         # Comme `afficher` : une analyse du même message n'a pas encore été lue par le modèle.
-        recalculees = {str(a["args"].get("id")) for a in _requetes_du_message(messages[-1:])}
+        recalculees = {i for i, _ in _analyses_demandees(messages[-1:])}
         projet, fil = _projet(runtime), journal.fil_courant()
         with journal.dans_le_fil(fil):  # spec 32
             resultat, reference = tableaux_de_bord.composer(
@@ -503,7 +547,7 @@ def creer_outils(
                 analyses_du_fil=runtime.state.get("analyses_du_fil"),
                 recalculees=recalculees,
                 sql_du_fil={
-                    v["analyse"]: _sql_du_fil(messages, v["analyse"])
+                    v["analyse"]: sql_du_fil(messages, v["analyse"], runtime)
                     for v in vignettes
                     if "analyse" in v
                 },
@@ -590,6 +634,7 @@ def creer_outils(
 
     return [
         interroger,
+        relire,
         afficher,
         composer_support,
         composer_tableau_de_bord,

@@ -1375,6 +1375,7 @@ _INTEGRES = ["bilan", "comparer", "ecarts", "pourquoi", "synthese"]
 _TOUS_LES_OUTILS = ["interroger", "composer_support", "memoriser", "enregistrer"]
 _OUTILS_PRESENTES = [
     "interroger",
+    "relire",
     "afficher",
     "composer_support",
     "composer_tableau_de_bord",
@@ -1382,7 +1383,7 @@ _OUTILS_PRESENTES = [
     "enregistrer",
 ]  # spec 109 : afficher suit interroger ; spec 112 : le tableau de bord suit le support
 _PAR_VILLE_AGENTS = "SELECT ville, sum(ca) AS ca FROM ventes GROUP BY ville ORDER BY ca DESC"
-_PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+_PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 
 
 # --- Outils communs -----------------------------------------------------------------------------
@@ -1959,7 +1960,7 @@ def test_les_outils_presentes_suivent_l_agent_du_tour_et_reviennent_aux_trois_sa
     )
     agent.invoke(_question("Et Lyon ?", projet.id, agent_utilisateur=None), _fil())
 
-    assert faux.noms_par_appel() == [["interroger", "afficher"], _OUTILS_PRESENTES]
+    assert faux.noms_par_appel() == [["interroger", "relire", "afficher"], _OUTILS_PRESENTES]
 
 
 def test_dans_la_conversation_les_outils_de_l_agent_du_projet_l_emportent(
@@ -1980,7 +1981,7 @@ def test_dans_la_conversation_les_outils_de_l_agent_du_projet_l_emportent(
         _question("CA par ville ?", projet.id, agent_utilisateur="analyste-sobre")
     )
 
-    assert faux.noms_par_appel() == [["interroger", "afficher"]]
+    assert faux.noms_par_appel() == [["interroger", "relire", "afficher"]]
 
 
 _SUPPORT_ABSENT = {
@@ -2159,6 +2160,7 @@ def test_sous_un_agent_un_titre_chiffre_non_verifie_reste_refuse(
 
     assert faux.noms_par_appel()[0] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",
@@ -2183,7 +2185,12 @@ def test_sous_un_agent_memoriser_garde_la_carte_d_un_tour_avec_piece(definir_age
         _fil(),
     )
 
-    assert faux.noms_par_appel()[0] == ["interroger", "afficher", "memoriser"]  # l'agent est actif
+    assert faux.noms_par_appel()[0] == [
+        "interroger",
+        "relire",
+        "afficher",
+        "memoriser",
+    ]  # l'agent est actif
     assert "__interrupt__" in resultat
     assert not (projet.dossier / "memoire.md").exists()
 

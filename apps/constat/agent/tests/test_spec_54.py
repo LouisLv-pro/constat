@@ -66,7 +66,7 @@ from constat.prompts import SYSTEM_PROMPT
 from constat.state import EtatConstat
 from constat.tools import creer_outils
 
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 
 OUVERTURE_TETE = "<contexte_projet>"
 FERMETURE_TETE = "</contexte_projet>"
@@ -1869,6 +1869,7 @@ def test_la_taille_du_contexte_fixe_reste_sous_son_plafond_avec_cinq_outils(tmp_
 
     assert [o.name for o in outils] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",

@@ -1,7 +1,7 @@
 """Compaction d'un fil (spec 54, décision 0013) : le code allège le fil sans rien résumer.
 
 - Élagage : au début d'un tour seulement, si le contexte du dernier appel dépasse
-  `SEUIL_ELAGAGE_TOKENS`, les anciens résultats réussis d'`interroger` sont désignés
+  `SEUIL_ELAGAGE_TOKENS`, les anciens résultats réussis d'`interroger` ou de `relire` sont désignés
   (`a_elaguer`, par paliers) et gardés dans `elagues`. À l'envoi (`Compaction.wrap_model_call`),
   leur contenu est remplacé par une ligne fixe écrite par le code (`ligne_elaguee`), lue dans les
   fichiers de l'analyse au moment de l'envoi. L'état du fil n'est pas modifié : l'interface montre
@@ -36,7 +36,7 @@ from constat.state import EtatConstat
 _journal = logging.getLogger(__name__)
 
 PREFIXE_ELAGUE = "Aperçu retiré pour alléger la conversation."
-OUTIL_ELAGUE = "interroger"
+OUTILS_ELAGUES = requetes.ID_D_ANALYSE  # ceux qui rendent un aperçu
 LONGUEUR_ID = 60
 LONGUEUR_TITRE = 80
 LONGUEUR_DEMANDE = 300
@@ -131,7 +131,7 @@ def a_elaguer(
         if not isinstance(identifiant, str) or not identifiant:
             continue
         # `tools.py` ne nomme pas le `ToolMessage` : le nom vient de l'appel du modèle.
-        if (_champ(message, "name") or noms.get(identifiant)) == OUTIL_ELAGUE:
+        if (_champ(message, "name") or noms.get(identifiant)) in OUTILS_ELAGUES:
             apercus.append(identifiant)
     garder = max(int(reglages.GARDER_APERCUS), 0)
     anciens = apercus[: max(len(apercus) - garder, 0)]
@@ -158,8 +158,12 @@ def _perimees(dossier: Path) -> dict[str, list[str]]:
         return {}
 
 
-def _forme(dossier: Path, id_analyse: str) -> tuple[list[str], int] | None:
-    """`(colonnes, lignes)` du CSV de l'analyse, lus à l'instant ; `None` s'il manque."""
+def _forme(
+    dossier: Path, id_analyse: str, regles: requetes.Masquage | None
+) -> tuple[list[str], int] | None:
+    """`(colonnes, lignes)` du CSV de l'analyse, lus à l'instant ; `None` s'il manque. Un nom de
+    colonne peut être une valeur devenue sensible (spec 115) : `regles` passe avant la coupe, et
+    sans elles (valeurs sensibles illisibles) chaque nom est masqué."""
     try:
         with sous(dossier, "analyses", f"{id_analyse}.csv").open(encoding="utf-8", newline="") as f:
             lecteur = csv.reader(f)
@@ -167,7 +171,8 @@ def _forme(dossier: Path, id_analyse: str) -> tuple[list[str], int] | None:
             nombre = sum(1 for _ in lecteur)
     except (OSError, ErreurProjet, UnicodeDecodeError, csv.Error):
         return None
-    return [_une_ligne(c, middleware.LONGUEUR_NOM) for c in entetes], nombre
+    noms = [requetes.MASQUE if regles is None else regles.texte(c) for c in entetes]
+    return [_une_ligne(c, middleware.LONGUEUR_NOM) for c in noms], nombre
 
 
 def _meta(dossier: Path, id_analyse: str) -> dict[str, Any]:
@@ -178,14 +183,14 @@ def _meta(dossier: Path, id_analyse: str) -> dict[str, Any]:
     return {}
 
 
-def _filtres(meta: dict[str, Any], sensibles: frozenset[str]) -> str:
+def _filtres(meta: dict[str, Any], sensibles: frozenset[str], regles: requetes.Masquage) -> str:
     """Les filtres simples de la méta (spec 28), déjà masqués à l'interrogation, et masqués
-    encore pour une colonne devenue sensible depuis (contrat du moment) ; `<` neutralisé et
+    encore par les règles du moment (colonne ou valeur devenue sensible depuis) ; `<` neutralisé et
     caractères de contrôle retirés, comme dans la queue du tour ; `aucun` sans filtre."""
     choix = meta.get("choix")
     brutes = choix.get("filtres") if isinstance(choix, dict) else None
     textes = [
-        middleware._filtre_du_moment(f, sensibles)
+        regles.texte(middleware._filtre_du_moment(f, sensibles))
         for f in (brutes if isinstance(brutes, list) else [])
         if isinstance(f, str)
     ]
@@ -203,18 +208,23 @@ def _a_verifier(meta: dict[str, Any]) -> int:
 
 
 def _ligne(
-    dossier: Path, id_analyse: str, perimees: dict[str, list[str]], sensibles: frozenset[str]
+    dossier: Path,
+    id_analyse: str,
+    perimees: dict[str, list[str]],
+    sensibles: frozenset[str],
+    regles: requetes.Masquage,
 ) -> str:
     nom = _une_ligne(id_analyse, LONGUEUR_ID)
     relancer = f"{PREFIXE_ELAGUE} Analyse {nom} : à relancer."
     if not RE_PROJET.fullmatch(id_analyse) or id_analyse in perimees:
         return relancer
-    forme = _forme(dossier, id_analyse)
+    forme = _forme(dossier, id_analyse, regles)
     if forme is None:
         return relancer
     colonnes, nombre = forme
     meta = _meta(dossier, id_analyse)
-    details = f"{', '.join(colonnes)} ; {nombre} lignes ; filtres : {_filtres(meta, sensibles)}"
+    filtres = _filtres(meta, sensibles, regles)
+    details = f"{', '.join(colonnes)} ; {nombre} lignes ; filtres : {filtres}"
     if compte := _a_verifier(meta):
         details += f" ; à vérifier : {compte}"
     return f"{PREFIXE_ELAGUE} Analyse {id_analyse} gardée ({details})."
@@ -225,7 +235,8 @@ def lignes_elaguees(dossier: Path, ids: Sequence[str]) -> dict[str, str]:
     sensibles lues une seule fois."""
     perimees = _perimees(dossier)
     sensibles = _sensibles(dossier)
-    return {i: _ligne(dossier, i, perimees, sensibles) for i in ids}
+    regles = middleware.regles_des_analyses(dossier, [i for i in ids if RE_PROJET.fullmatch(i)])
+    return {i: _ligne(dossier, i, perimees, sensibles, regles) for i in ids}
 
 
 def ligne_elaguee(dossier: Path, id_analyse: str) -> str:
@@ -298,7 +309,9 @@ class Compaction(AgentMiddleware[EtatCompaction]):
     def _lignes(self, messages: Sequence[object], cibles: set[str], projet: str) -> dict[str, str]:
         """`{tool_call_id: ligne}` pour chaque résultat élagué de `cibles`, lu sur le disque."""
         analyses = {
-            appel.get("id"): (appel.get("args") or {}).get("id")
+            appel.get("id"): (appel.get("args") or {}).get(
+                OUTILS_ELAGUES.get(str(appel.get("name")), "id")
+            )
             for message in messages
             for appel in _appels(message)
             if appel.get("id") in cibles and isinstance(appel.get("args"), dict)
@@ -475,11 +488,11 @@ def _ligne_relais(
         tete = f"- {id_analyse}"
     if id_analyse in perimees:
         return f"{tete} [périmée]"
-    forme = _forme(dossier, id_analyse)
+    forme = _forme(dossier, id_analyse, regles)
     if forme is None:
         return f"{tete} [à relancer]"
     meta = _meta(dossier, id_analyse)
-    filtres = requetes.MASQUE if regles is None else _filtres(meta, sensibles)
+    filtres = requetes.MASQUE if regles is None else _filtres(meta, sensibles, regles)
     ligne = f"{tete} ({', '.join(forme[0])} ; filtres : {filtres})"
     if id_analyse in certifiees_a_jour:
         ligne += " [certifiée]"

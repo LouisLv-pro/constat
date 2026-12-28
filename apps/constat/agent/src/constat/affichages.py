@@ -41,6 +41,7 @@ DONNEES = "donnees.csv"
 RE_AFFICHAGE = re.compile(r"[a-z0-9][a-z0-9-]{0,59}-[0-9a-f]{12}")
 ILLISIBLE = "Affichage illisible : redemande-le dans la conversation."
 RELANCE = "Relance la requête avec interroger, puis rappelle afficher."
+RELIS = "Appelle relire, puis rappelle afficher."  # spec 115 : relire refait un calcul périmé
 
 
 def _polarite(dossier: Path, graphique: dict[str, Any]) -> str:
@@ -59,12 +60,12 @@ def _refus(dossier: Path, analyse: object, du_fil: object, recalculees: Collecti
             f"{analyse} est recalculée dans ce même message. Attends son résultat, puis rappelle "
             "afficher."
         )
-    if not isinstance(du_fil, list) or analyse not in du_fil:
-        return f"{analyse} n'a pas été calculée dans cette conversation. {RELANCE}"
     if not sous(dossier, "analyses", f"{analyse}.csv").is_file():
         return f"{analyse} est introuvable. {RELANCE}"
+    if not isinstance(du_fil, list) or analyse not in du_fil:
+        return f"{analyse} n'a été ni calculée ni relue dans cette conversation. {RELIS}"
     if analyse in requetes.perimees(dossier):
-        return f"une source de {analyse} a changé depuis le calcul. {RELANCE}"
+        return f"une source de {analyse} a changé depuis le calcul. {RELIS}"
     return ""
 
 
@@ -115,7 +116,8 @@ def _creer(
         # Les ids sont partagés par tout le projet : le modèle commenterait d'autres données.
         return Resultat(
             False,
-            f"Refusé : {analyse} a été recalculée autrement dans une autre conversation. {RELANCE}",
+            f"Refusé : {analyse} a été recalculée autrement dans une autre conversation. {RELANCE} "
+            "Pour ce nouveau résultat, appelle relire.",
         ), None
     table = requetes.tableau(contenu, analyse)
     if len(set(table[0])) != len(table[0]):  # le moteur lit une colonne par son nom

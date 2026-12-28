@@ -31,8 +31,8 @@ Choix tranchés (ambiguïtés de la spec) :
   (pourcentage arrondi à 0,1).
 - La méta d'une analyse compilée porte `empreinte_metrique`, `mesure`, `sql` et `metriques`.
 - `MESURE_COMPILEE` (défaut `False`) coupe la partie 2 : coupé, `interroger` n'expose pas
-  `mesure` (contexte fixe sous 10 400 caractères) et refuse tout appel avec `mesure` ; actif, le
-  contexte fixe reste sous `PLAFOND_CONTEXTE_FIXE_MESURE` (11 200, décision 0037).
+  `mesure` (contexte fixe sous 10 800 caractères) et refuse tout appel avec `mesure` ; actif, le
+  contexte fixe reste sous `PLAFOND_CONTEXTE_FIXE_MESURE` (11 600, décision 0041).
 """
 
 import csv
@@ -68,10 +68,10 @@ from constat.graphe_projet import build_graphe_projet
 from constat.prompts import SYSTEM_PROMPT
 from constat.tools import creer_outils
 
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 # Plafond relevé quand `MESURE_COMPILEE` est actif : schéma et docstring d'`interroger` pour
-# `mesure`, sans outil ni allongement du prompt système. Décision 0037 (spec 112) : 11 200.
-PLAFOND_CONTEXTE_FIXE_MESURE = 11_200  # mesure compilée active (décision 0037, spec 112)
+# `mesure`, sans outil ni allongement du prompt système. Décision 0041 (spec 115) : 11 600.
+PLAFOND_CONTEXTE_FIXE_MESURE = 11_600  # mesure compilée active (décision 0041, spec 115)
 
 OUVERTURE_TETE = "<contexte_projet>"
 FERMETURE_TETE = "</contexte_projet>"
@@ -876,7 +876,7 @@ def test_par_defaut_la_mesure_compilee_est_coupee_et_le_contexte_fixe_reste_sous
     racine, projet_complet, monkeypatch
 ):
     # Bug attrapé : la partie 2 est activée par défaut avant l'accord de la décision 0011, ou
-    # `interroger` déclare `mesure` même coupée (faisant exploser le plafond de 10 400 des autres tests).
+    # `interroger` déclare `mesure` même coupée (faisant exploser le plafond de 10 800 des autres tests).
     monkeypatch.delenv("CONSTAT_MESURE_COMPILEE", raising=False)
     spec = importlib.util.spec_from_file_location("config_defaut_50", config.__file__)
     assert spec is not None and spec.loader is not None
@@ -899,6 +899,7 @@ def test_par_defaut_la_mesure_compilee_est_coupee_et_le_contexte_fixe_reste_sous
     outils = creer_outils(racine)
     assert [o.name for o in outils] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",
@@ -931,6 +932,7 @@ def test_mesure_compilee_active_expose_mesure_sur_interroger_sous_le_nouveau_pla
     outils = creer_outils(racine)
     assert [o.name for o in outils] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",

@@ -415,7 +415,7 @@ def test_seule_une_analyse_de_la_conversation_et_a_jour_s_affiche(
 
     etat = converser(message(v1=afficher(analyse)), analyses=du_fil)
 
-    assert re.search(r"interroger|requête|relanc", refus(etat), re.IGNORECASE)
+    assert re.search(r"interroger|relire", refus(etat), re.IGNORECASE)
     assert not etat.get("affichages")
     assert p.affichages() == []
 
@@ -1039,7 +1039,9 @@ class ModeleEspion(GenericFakeChatModel):
 @pytest.mark.parametrize(
     ("outils", "offerts", "statut"),
     [
-        pytest.param(["interroger"], {"interroger", "afficher"}, "success", id="qui-interroge"),
+        pytest.param(
+            ["interroger"], {"interroger", "relire", "afficher"}, "success", id="qui-interroge"
+        ),
         # Spec 112 : `composer_tableau_de_bord` suit `composer_support`.
         pytest.param(
             ["composer_support"],

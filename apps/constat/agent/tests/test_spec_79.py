@@ -543,6 +543,7 @@ def test_le_prompt_systeme_et_les_schemas_des_trois_outils_ne_changent_pas_avec_
 
     assert [s["function"]["name"] for s in schemas] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",

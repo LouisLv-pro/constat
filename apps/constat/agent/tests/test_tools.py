@@ -17,8 +17,8 @@ from constat.prompts import SYSTEM_PROMPT
 from constat.tools import creer_outils
 
 # Mesure du 2026-11-13, à 85 % (`test_durcissement.py`), plafond commun du lot 3 ; relevé de
-# 5700 à 7000 par la décision 0023 (spec 76), 8000 par la 0036 (spec 109), puis 10 400.
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+# 5700 à 7000 par la décision 0023 (spec 76), 8000 par la 0036 (spec 109), puis 10 400 par la 0037 (spec 112).
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 PAR_VILLE = "SELECT ville, sum(ca) AS ca FROM ventes GROUP BY ville ORDER BY ca DESC"
 
 
@@ -29,6 +29,7 @@ def test_les_cinq_outils_du_modele_restent_les_memes(tmp_path):
 
     # Spec 92 : `enregistrer` est le quatrième outil. Spec 109 : `afficher`, le cinquième.
     # Spec 112 : `composer_tableau_de_bord`, le sixième.
+    # Spec 115 : `relire`, le septième.
     assert noms == [
         "afficher",
         "composer_support",
@@ -36,6 +37,7 @@ def test_les_cinq_outils_du_modele_restent_les_memes(tmp_path):
         "enregistrer",
         "interroger",
         "memoriser",
+        "relire",
     ]
 
 
@@ -47,6 +49,7 @@ def test_le_contexte_fixe_reste_sous_son_plafond_avec_les_cinq_memes_outils(tmp_
 
     assert [o.name for o in outils] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",

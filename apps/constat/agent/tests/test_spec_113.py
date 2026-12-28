@@ -935,7 +935,7 @@ def test_afficher_nomme_les_formes_statistiques_sans_depasser_le_contexte_fixe(
     assert {"nuage", "intervalles", "escalier"} <= set(re.findall(r"\w+", outil["description"]))
     assert set(outil["parameters"]["properties"]) == {"analyse", "forme", "mesures"}
     taille = sum(len(json.dumps(s, ensure_ascii=False)) for s in schemas.values())
-    assert len(SYSTEM_PROMPT) + taille <= 10_400
+    assert len(SYSTEM_PROMPT) + taille <= 10_800
 
 
 # --- Au passage : anneau et libellés -------------------------------------------------------------

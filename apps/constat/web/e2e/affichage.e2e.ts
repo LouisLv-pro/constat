@@ -221,7 +221,7 @@ test("une forme impossible est remplacée, et l'agent sait le dire", async ({
     .at(-1)!
     .messages.filter((m) => m.role === "tool")
     .map((m) => m.texte);
-  expect(recu.at(0)).toContain("n'a pas été calculée dans cette conversation");
+  expect(recu.at(0)).toContain("jamais-calculee est introuvable");
   expect(recu.at(-1)).toContain("La forme demandée n'est pas possible");
   expect(recu.at(-1)).toContain("Formes possibles : courbe");
 });

@@ -1,6 +1,6 @@
 """Graphe `agent` (spec 02). `make_graph` est le point d'entrée déclaré dans `langgraph.json`.
 
-`create_agent` (décision 0001) avec cinq outils et des middlewares, dans cet ordre :
+`create_agent` (décision 0001) avec sept outils et des middlewares, dans cet ordre :
 erreurs du modèle classées (spec 09), garde d'entrée et budget, garde de périmètre (Jev), skill
 appelé par `/nom` (spec 18), agent de l'utilisateur (spec 20), modèle du fil ou du projet et
 niveau de raisonnement (spec 33), modèle par défaut créé au premier appel (spec 09, serveur

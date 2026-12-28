@@ -44,7 +44,7 @@ from constat.tools import creer_outils
 
 DOSSIER_CORPUS = Path(__file__).parent / "corpus_avertissements"
 MODES = ("coupe", "ombre", "actif")
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 
 # Codes du registre de la spec 74 (tableau « Registre »), hors contrôles des requêtes.
 CODES_DU_REGISTRE = (
