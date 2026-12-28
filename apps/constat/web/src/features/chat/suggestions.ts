@@ -2,7 +2,7 @@
 // propositions viennent du graphe `projet` (`suggerer`), les suites se calculent ici depuis
 // l'état du dernier tour. Aucune proposition ne s'envoie seule.
 import type { Suggestion } from "@/lib/projets";
-import { estReserve } from "./etapes";
+import { estReserve, litUneAnalyse } from "./etapes";
 
 export const MESSAGE_SANS_SOURCE = "Dépose une source pour commencer";
 export const TEXTE_FAIRE_SUPPORT = "Fais-en un support.";
@@ -130,9 +130,9 @@ export function etatDesEtapes(
   EtatDernierTour,
   "aAnalyse" | "aSupport" | "supportAVerifier" | "refusSansSuite" | "requeteAvecAvertissement"
 > {
-  const reussies = (nom: string) => etapes.filter((e) => e.nom === nom && e.etat === "reussi");
-  const analyses = reussies("interroger");
-  const supports = reussies("composer_support");
+  const reussies = etapes.filter((e) => e.etat === "reussi");
+  const analyses = reussies.filter((e) => litUneAnalyse(e.nom));
+  const supports = reussies.filter((e) => e.nom === "composer_support");
   const derniere = etapes[etapes.length - 1];
   return {
     aAnalyse: analyses.length > 0,

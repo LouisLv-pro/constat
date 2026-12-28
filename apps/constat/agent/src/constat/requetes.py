@@ -15,6 +15,7 @@ Déroulé d'un appel :
 
 import contextlib
 import csv
+import hashlib
 import io
 import json
 import math
@@ -893,6 +894,8 @@ def _interroger(
     if isinstance(sortie, str):
         # Une requête interrompue (délai dépassé) vaut `delai`, toute autre erreur `sql`.
         suivi["motif"] = "delai" if sortie.startswith(DEBUT_INTERROMPUE) else "sql"
+        if sortie.startswith(DEBUT_TABLE_INCONNUE):
+            sortie = _refus_table_inconnue(dossier, sortie, citees)
         return Resultat(False, sortie)
 
     colonnes, brutes = sortie
@@ -906,6 +909,11 @@ def _interroger(
         )
     if not brutes:
         suivi["motif"] = "vide"
+        if not tables and _lit_le_catalogue(arbre):  # spec 115
+            liste = (
+                f"Refusé : la liste des tables ne se lit pas en SQL. {_tables_du_projet(dossier)}"
+            )
+            return Resultat(False, liste)
         return Resultat(False, _refus_vide(racine, projet, arbre, tables, verrou, sensibles))
 
     lignes = [[_texte_cellule(v) for v in ligne] for ligne in brutes]
@@ -1028,13 +1036,66 @@ def _refus_vide(
     return "\n".join([REFUS_VIDE, *lignes])
 
 
-def _apercu(id: str, colonnes: list[str], lignes: list[list[str]], pied: str = "") -> str:
+DEBUT_TABLE_INCONNUE = "Erreur SQL : Catalog Error: Table with name "
+
+
+_RE_CATALOGUE = re.compile(
+    r"(?:information_schema|pg_catalog)\.|[^.]*\.(?:pg_|duckdb_|sqlite_)", re.I
+)
+
+
+def _tables_du_projet(dossier: Path) -> str:
+    archivees = sources_archivees(dossier)
+    tables = sorted(t for t in profils_des_sources(dossier) if t not in archivees)
+    return f"Tables du projet : {', '.join(tables) or 'aucune'}."
+
+
+def _refus_table_inconnue(dossier: Path, erreur: str, citees: Set[str] | None) -> str:
+    """Spec 115 : l'erreur de DuckDB pour une table qui n'existe pas, sans la table de son catalogue
+    qu'il propose. Une analyse prise pour une table est nommée ; sinon, les tables du projet. `erreur`
+    est déjà masquée ; un nom défini par un `WITH` (absent de `citees`) la garde telle quelle."""
+    nom = erreur.removeprefix(DEBUT_TABLE_INCONNUE).split(" does not exist", 1)[0]
+    if nom.lower() not in (citees or ()):
+        return erreur
+    analyse = nom.lower().replace("_", "-")
+    if RE_PROJET.fullmatch(analyse) and sous(dossier, "analyses", f"{analyse}.csv").is_file():
+        return (
+            f"Refusé : {analyse} est une analyse, pas une table. Lis son résultat avec relire. "
+            "Pour la filtrer ou la croiser, reprends son calcul depuis les sources, dans un WITH."
+        )
+    return (
+        f"Refusé : la requête lit « {_court(nom, LONGUEUR_CELLULE_APERCU)} », qui n'est pas une "
+        f"source du projet. {_tables_du_projet(dossier)}"
+    )
+
+
+def _lit_le_catalogue(arbre: dict | None) -> bool:
+    """La requête cherche la liste des tables (`information_schema`, `duckdb_tables()`…), toujours
+    vide pour le modèle : seules les sources qu'il nomme sont chargées."""
+    for o in _objets(arbre):
+        if o.get("type") == "BASE_TABLE":
+            nom = f"{o.get('schema_name')}.{o.get('table_name')}"
+        elif o.get("type") == "TABLE_FUNCTION":
+            nom = f".{(o.get('function') or {}).get('function_name')}"
+        else:
+            continue
+        if _RE_CATALOGUE.match(nom):
+            return True
+    return False
+
+
+def _apercu(
+    id: str, colonnes: list[str], lignes: list[list[str]], pied: str = "", tete: str = ""
+) -> str:
     """Texte pour le modèle : les colonnes une seule fois (en-tête du CSV), plafonné à
     `MAX_CARACTERES_APERCU` caractères mention comprise. Le fichier de l'analyse reste complet.
-    `pied` : une ligne finale, gardée même quand l'aperçu est coupé.
+    `pied` : une ligne finale, gardée même quand l'aperçu est coupé ; `tete` (spec 115) : de même,
+    des premières lignes.
     """
+    debut = f"{tete}\n" if tete else ""
     fin = f"\n{pied}" if pied else ""
-    return _apercu_sans_pied(id, colonnes, lignes, config.MAX_CARACTERES_APERCU - len(fin)) + fin
+    limite = config.MAX_CARACTERES_APERCU - len(debut) - len(fin)
+    return debut + _apercu_sans_pied(id, colonnes, lignes, limite) + fin
 
 
 def _apercu_sans_pied(id: str, colonnes: list[str], lignes: list[list[str]], limite: int) -> str:
@@ -1917,6 +1978,123 @@ def lire_analyse(racine: Path, projet: str, analyse: str) -> dict[str, Any]:
     else:
         rendue["choix"] = _choix_vide()
     return rendue
+
+
+# --- Spec 115 : une analyse déjà calculée, relue par le modèle ------------------------------------
+
+# Les outils qui mettent une analyse sous les yeux du modèle, et l'argument qui la nomme.
+ID_D_ANALYSE = {"interroger": "id", "relire": "analyse"}
+LONGUEUR_DESCRIPTION_RELUE = 300
+LONGUEUR_FILTRES_RELUS = 300
+PREFIXE_DECOMPOSITION = "pourquoi-"
+
+
+def requete_de(racine: Path, projet: str, analyse: str) -> str | None:
+    """Le SQL enregistré de cette analyse ; `None` s'il ne se lit pas. Il reste dans le code : une
+    constante peut y citer une valeur sensible."""
+    try:
+        meta = lire_json(sous(projet_existant(racine, projet), "analyses", f"{analyse}.json"))
+    except (OSError, ValueError, ErreurProjet):
+        return None
+    sql = meta.get("sql") if isinstance(meta, dict) else None
+    return sql if isinstance(sql, str) and sql.strip() else None
+
+
+def empreinte_requete(sql: str | None) -> str:
+    """Ce qu'un fil garde d'une requête relue, pour voir qu'une autre conversation l'a changée."""
+    return hashlib.sha256((sql or "").encode("utf-8")).hexdigest()
+
+
+def relire(racine: Path, projet: str, analyse: str) -> Resultat:
+    """Spec 115 : le résultat enregistré d'une analyse du projet, sous la forme d'un aperçu
+    d'`interroger`, masqué par le contrat du moment (`lire_analyse`). Rien n'est écrit. Une analyse
+    périmée (spec 22) est recalculée par `interroger`, avec sa requête : le modèle ne la voit pas."""
+    try:
+        return nettoye(_relire(racine, projet, analyse), racine)
+    except (OSError, ValueError, ErreurProjet):
+        return Resultat(
+            False, f"Refusé : {analyse} ne se lit pas. Refais la requête avec interroger."
+        )
+
+
+def _relire(racine: Path, projet: str, analyse: str) -> Resultat:
+    try:
+        dossier = projet_existant(racine, projet)
+    except ErreurProjet as erreur:
+        return Resultat(False, f"Refusé : {erreur} Ouvre un projet existant.")
+    if not isinstance(analyse, str) or not RE_PROJET.fullmatch(analyse):
+        return Resultat(
+            False,
+            "Refusé : id d'analyse invalide. Donne à relire un id des analyses déjà calculées.",
+        )
+    if not sous(dossier, "analyses", f"{analyse}.csv").is_file():
+        return Resultat(
+            False, f"Refusé : aucune analyse {analyse} dans ce projet. Calcule-la avec interroger."
+        )
+    meta = lire_json(sous(dossier, "analyses", f"{analyse}.json"))
+    if not isinstance(meta, dict):
+        raise ErreurProjet(f"Analyse illisible : {analyse}.")
+    # Spec 71, comme `interroger` : ni une source archivée, ni un état des archives illisible.
+    if lignes_illisibles(dossier):
+        return Resultat(False, f"Refusé : {LIGNES_ILLISIBLES}")
+    sources = meta.get("sources")
+    lues = sources if isinstance(sources, dict) else tables_lues(str(meta.get("sql") or "")) or ()
+    if archivees := sorted(sources_archivees(dossier).intersection(lues)):
+        return Resultat(False, refus_archivee(archivees[0]))
+    fait = f"Relue, calculée le {str(meta.get('calculee_le') or '')[:10] or 'jour inconnu'}"
+    # Lues avant un recalcul : ensuite, les valeurs que la source a perdues ne se reconnaissent plus.
+    regles = regles_des_analyses(dossier, [analyse])
+    if analyse in perimees(dossier):
+        if analyse.startswith(PREFIXE_DECOMPOSITION):
+            return Resultat(
+                False,
+                f"Refusé : une source de {analyse} a changé depuis le calcul. Dis à l'utilisateur de "
+                "relancer /pourquoi.",
+            )
+        refaite = interroger(
+            racine,
+            projet,
+            requete_de(racine, projet, analyse),
+            analyse,
+            regles.texte(str(meta.get("description") or "")),
+        )
+        if not refaite.ok:
+            # Texte fixe : l'erreur citerait un SQL que ce fil n'a pas écrit, et ses constantes.
+            return Resultat(
+                False,
+                f"Refusé : une source de {analyse} a changé, et sa requête ne passe plus. Refais le "
+                "calcul avec interroger, depuis les sources du moment.",
+            )
+        fait = "Une source a changé depuis : calcul refait"
+    lue = lire_analyse(racine, projet, analyse)
+    # `lire_analyse` masque les textes et les cellules, pas les noms de colonnes : un alias peut être
+    # une valeur (`AS "Dupont"`), devenue sensible depuis. Puis tout repasse par les règles d'avant.
+    actuelles = regles_des_analyses(dossier, [analyse])
+    colonnes = [actuelles.texte(regles.texte(c)) for c in lue["colonnes"]]
+    lignes = [
+        # `masquer` ignore une constante du SQL recopiée dans une cellule, que la source a perdue.
+        [MASQUE if regles.texte(c) == MASQUE else c for c in ligne]
+        for ligne in regles.masquer(analyse, lue["lignes"])
+    ]
+    cellules = [c for ligne in lignes for c in ligne]
+    verrou = bool(cellules) and all(c == MASQUE for c in cellules)
+    brutes = [{"code": a["code"], "texte": regles.texte(a["texte"])} for a in lue["avertissements"]]
+    description = regles.texte(" ".join(lue["description"].split()))
+    description = _court(description, LONGUEUR_DESCRIPTION_RELUE)
+    filtres = _court(regles.texte(", ".join(lue["choix"]["filtres"])), LONGUEUR_FILTRES_RELUS)
+    tete = f"{fait}. {description}"
+    if filtres:
+        tete += f"\nFiltres : {filtres}"
+    pieds = (
+        LIGNE_MASQUE if any(c == MASQUE for c in cellules) else "",
+        controles.sous_apercu(brutes, verrou),
+        sous_apercu(racine, projet, colonnes, lignes),
+    )
+    return Resultat(
+        True,
+        _apercu(analyse, colonnes, lignes, "\n".join(p for p in pieds if p), tete),
+        avertissements=_classes(brutes, verrou),
+    )
 
 
 # --- Spec 112 : plusieurs requêtes en lecture, sur une seule connexion ----------------------------

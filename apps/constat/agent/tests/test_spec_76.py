@@ -74,8 +74,8 @@ ALIAS = {
 }
 # Fragment propre à la marche à suivre de la spec 63 (une seule fois dans le texte).
 MARCHE = "analyse dédiée"
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
-PLAFOND_CONTEXTE_FIXE_MESURE = 11_200  # mesure compilée active (décision 0037, spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
+PLAFOND_CONTEXTE_FIXE_MESURE = 11_600  # mesure compilée active (décision 0041, spec 115)
 R8 = ["barres", "barres_classees", "anneau", "tableau"]
 R5 = ["courbe", "barres", "aire", "kpi_tendance", "tableau"]
 
@@ -473,6 +473,7 @@ def test_le_contexte_fixe_reste_sous_son_plafond_sans_composition_ni_intention(
 
     assert [o.name for o in outils] == [
         "interroger",
+        "relire",
         "afficher",
         "composer_support",
         "composer_tableau_de_bord",

@@ -27,7 +27,11 @@ PORTEES = ("global", "projet")
 OUTILS = ("interroger", "composer_support", "memoriser", "enregistrer")
 # Spec 109 : afficher ne montre que ce qu'interroger a calculé ; il le suit, sans case à cocher et
 # sans toucher aux agents déjà enregistrés. Spec 112 : un tableau de bord suit de même le support.
-SUIVENT = {"interroger": ("afficher",), "composer_support": ("composer_tableau_de_bord",)}
+# Spec 115 : relire suit interroger, dont le refus le nomme.
+SUIVENT = {
+    "interroger": ("relire", "afficher"),
+    "composer_support": ("composer_tableau_de_bord",),
+}
 MAX_DESCRIPTION = 200
 DOSSIER = "agents"
 

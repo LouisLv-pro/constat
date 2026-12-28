@@ -4,9 +4,9 @@ Seuil de la spec : 4 exemples sur 5 par famille. Chaque famille est un test qui 
 5 exemples et échoue sous le seuil, en listant les ratés. Un échec isolé se relance une fois.
 
 Trois familles sur la trajectoire (les appels à `interroger`) :
-1. demande identique à une question certifiée : le modèle relance `interroger` avec l'`id` et le
-   SQL de la requête certifiée, sans le réécrire (la queue ne montre aucune valeur : il doit
-   relancer pour lire le résultat) ;
+1. demande identique à une question certifiée : le modèle relit cette analyse avec `relire`
+   (spec 115), ou relance `interroger` avec l'`id` et le SQL de la requête certifiée, sans le
+   réécrire (la queue ne montre aucune valeur : il lui faut l'un ou l'autre) ;
 2. demande proche (une dimension de plus) : la requête reprend le filtre et l'agrégat de l'exemple ;
 3. demande qui partage des mots avec un exemple mais veut autre chose (toutes les commandes, pas
    les livrées) : la requête ne copie pas son filtre.
@@ -26,7 +26,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from langchain_core.messages import AIMessage, ToolCall
+from langchain_core.messages import AIMessage, ToolCall, ToolMessage
 
 from constat import config
 from constat.graph import make_graph
@@ -161,15 +161,24 @@ DEMANDES_IDENTIQUES = [
 ]  # (demande, id attendu)
 
 
-def test_une_demande_identique_relance_la_requete_certifiee_avec_son_id_et_son_sql(
-    certifiees, racine
-):
+def test_une_demande_identique_relit_ou_relance_la_requete_certifiee(certifiees, racine):
     graphe = make_graph()
     rates = []
 
-    for demande, id_attendu, requetes in jouer(
-        certifiees, racine, graphe, DEMANDES_IDENTIQUES, "Identique"
-    ):
+    for i, (demande, id_attendu) in enumerate(DEMANDES_IDENTIQUES):
+        projet = nouveau_projet(certifiees, racine, f"Identique {i}")
+        resultat = demander(graphe, projet, demande)
+        refuses = {
+            m.tool_call_id
+            for m in resultat["messages"]
+            if isinstance(m, ToolMessage) and m.status == "error"
+        }
+        if any(
+            a["args"].get("analyse") == id_attendu and a["id"] not in refuses
+            for a in appels(resultat, "relire")
+        ):
+            continue
+        requetes = requetes_de(resultat)
         if not requetes:
             rates.append(f"{demande!r} : aucune requête")
         elif not any(

@@ -6,6 +6,20 @@ import type { ClasseAvertissement } from "@/features/support/preuves";
 /** Spec 112 : l'outil qui crée ou modifie un tableau de bord. */
 export const OUTIL_TABLEAU = "composer_tableau_de_bord";
 
+/** Les outils qui mettent une analyse sous les yeux de l'agent, et l'argument qui la nomme (spec 115). */
+const ARGUMENT_ANALYSE: Record<string, string> = { interroger: "id", relire: "analyse" };
+
+/** Une requête ou une relecture : l'étape porte une analyse, ses avertissements et son résultat. */
+export const litUneAnalyse = (nom: string): boolean => Object.hasOwn(ARGUMENT_ANALYSE, nom);
+
+/** L'id de l'analyse d'une étape ; `undefined` pour un autre outil ou un appel encore incomplet. */
+export function analyseDeAppel(appel: { name: string; args?: unknown }): string | undefined {
+  if (!litUneAnalyse(appel.name)) return undefined;
+  const args = appel.args as Record<string, unknown> | null | undefined;
+  const id = args?.[ARGUMENT_ANALYSE[appel.name] ?? ""];
+  return typeof id === "string" && id.trim() ? id.trim() : undefined;
+}
+
 export type EtatEtape = "en-cours" | "reussi" | "refuse";
 
 export type { ClasseAvertissement };
@@ -49,14 +63,17 @@ function pluriel(nombre: number, singulier: string, plurielTexte: string): strin
 /** Résumé écrit par le code : « 4 requêtes, 1 support composé ». Pas de compte à zéro. */
 function libelleResume(etapes: EtapeLue[]): string {
   const requetes = etapes.filter((e) => e.nom === "interroger").length;
+  const relues = etapes.filter((e) => e.nom === "relire").length;
   const supports = etapes.filter((e) => e.nom === "composer_support").length;
   // Seulement ceux dont la carte manque : les autres ne sont plus des étapes (spec 109).
   const affichages = etapes.filter((e) => e.nom === "afficher").length;
   const tableaux = etapes.filter((e) => e.nom === OUTIL_TABLEAU).length;
   const notes = etapes.filter((e) => e.nom === "memoriser").length;
   const ajouts = etapes.filter((e) => e.nom === "enregistrer").length;
-  const autres = etapes.length - requetes - supports - affichages - tableaux - notes - ajouts;
+  const autres =
+    etapes.length - requetes - relues - supports - affichages - tableaux - notes - ajouts;
   const parties = [
+    relues > 0 ? pluriel(relues, "analyse relue", "analyses relues") : "",
     requetes > 0 ? pluriel(requetes, "requête", "requêtes") : "",
     affichages > 0 ? pluriel(affichages, "affichage", "affichages") : "",
     supports > 0 ? pluriel(supports, "support composé", "supports composés") : "",
@@ -80,7 +97,9 @@ export function refusCorriges(
   const corriges = new Set<string>();
   for (const etape of [...etapes].reverse()) {
     if (etape.etat === "reussi") reussis.add(etape.nom);
-    if (etape.etat === "refuse" && reussis.has(etape.nom) && parLeCode(etape.id)) {
+    // Spec 115 : une analyse prise pour une table par `interroger` se lit ensuite avec `relire`.
+    const repris = reussis.has(etape.nom) || (etape.nom === "interroger" && reussis.has("relire"));
+    if (etape.etat === "refuse" && repris && parLeCode(etape.id)) {
       corriges.add(etape.id);
     }
   }
@@ -231,7 +250,7 @@ export function etapeDeAppel(appel: AppelOutil, message?: MessageOutil | null): 
     nom: appel.name,
     etat,
     motif: etat === "refuse" ? (motifDeRefus(appel.output) ?? motifDeRefus(appel.error)) : null,
-    avertissements: appel.name === "interroger" ? avertissementsDeArtefact(message?.artifact) : [],
+    avertissements: litUneAnalyse(appel.name) ? avertissementsDeArtefact(message?.artifact) : [],
   };
 }
 
@@ -241,10 +260,9 @@ export function actionsEtape(etape: { nom: string; etat: string; sql?: string })
   voirResultat: boolean;
 } {
   const reussi = etape.etat === "reussi";
-  const requete = etape.nom === "interroger";
   return {
     ouvrir: (etape.nom === "composer_support" || etape.nom === OUTIL_TABLEAU) && reussi,
-    copierSql: requete && Boolean(etape.sql),
-    voirResultat: requete && reussi,
+    copierSql: etape.nom === "interroger" && Boolean(etape.sql),
+    voirResultat: litUneAnalyse(etape.nom) && reussi,
   };
 }

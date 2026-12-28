@@ -13,7 +13,7 @@ graphiques, un tableau de bord, une présentation ou un compte rendu. Chaque chi
 
 Un harnais, c'est tout ce qui entoure un modèle d'IA pour le faire travailler : ses outils, son contexte, ses garde-fous.
 
-- **Six outils, pas un de plus.** Dès qu'il faut calculer, le modèle écrit du SQL. DuckDB l'exécute, en lecture seule.
+- **Sept outils, pas un de plus.** Dès qu'il faut calculer, le modèle écrit du SQL. DuckDB l'exécute, en lecture seule.
 - **Les graphiques existent déjà.** 21 formes dessinées à l'avance : le modèle choisit l'analyse à montrer, le code la dessine.
 - **Le code vérifie les chiffres.** Chaque nombre écrit par le modèle est cherché dans les résultats de ses requêtes. Introuvable,
   il est signalé dans la conversation et bloqué dans une présentation.

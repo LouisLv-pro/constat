@@ -58,6 +58,7 @@ ILLISIBLE = (
 )
 SENSIBLE_ILLISIBLE = "une source qui porte une colonne sensible ne se lit pas"
 RELANCE = "Relance la requête avec interroger, puis rappelle composer_tableau_de_bord."
+RELIS = "Appelle relire, puis rappelle composer_tableau_de_bord."  # spec 115
 _VERROU = threading.Lock()  # le numéro d'une version et son écriture, d'un seul tenant
 
 
@@ -1454,12 +1455,12 @@ def _refus_d_analyse(atelier: _Atelier, analyse: str) -> str:
             f"{analyse} est recalculée dans ce même message. Attends son résultat, puis rappelle "
             "composer_tableau_de_bord."
         )
-    if not isinstance(atelier.fil.analyses, list) or analyse not in atelier.fil.analyses:
-        return f"{analyse} n'a pas été calculée dans cette conversation. {RELANCE}"
     if not sous(atelier.dossier, "analyses", f"{analyse}.csv").is_file():
         return f"{analyse} est introuvable. {RELANCE}"
+    if not isinstance(atelier.fil.analyses, list) or analyse not in atelier.fil.analyses:
+        return f"{analyse} n'a été ni calculée ni relue dans cette conversation. {RELIS}"
     if analyse in atelier.perimees:
-        return f"une source de {analyse} a changé depuis le calcul. {RELANCE}"
+        return f"une source de {analyse} a changé depuis le calcul. {RELIS}"
     return ""
 
 
@@ -1483,7 +1484,8 @@ def _de_l_analyse(
     if lancee is not None and lancee != sql:
         # Les ids sont partagés par tout le projet : ce serait la requête de quelqu'un d'autre.
         raise ErreurProjet(
-            f"{analyse} a été recalculée autrement dans une autre conversation. {RELANCE}"
+            f"{analyse} a été recalculée autrement dans une autre conversation. {RELANCE} "
+            "Pour ce nouveau résultat, appelle relire."
         )
     arbre = requetes.arbre_de(sql)
     if arbre is None or any(o.get("catalog_name") for o in requetes._objets(arbre)):

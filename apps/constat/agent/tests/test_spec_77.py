@@ -37,8 +37,8 @@ from constat.tools import creer_outils
 
 ENTETE_REFUS = "Support refusé, transformation impossible :"
 TRANSFORMATIONS = ("top_n", "part_du_total", "pivot", "base_100", "cumul")
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
-PLAFOND_CONTEXTE_FIXE_MESURE = 11_200  # mesure compilée active (décision 0037, spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
+PLAFOND_CONTEXTE_FIXE_MESURE = 11_600  # mesure compilée active (décision 0041, spec 115)
 ZONES = ["Zorglub", "Qwxtown", "Plxland"]  # ordre de première apparition dans `ca-zone-mois`
 
 # (zone, ville, mois, ca, stock, taux). Par zone : Zorglub 435, Qwxtown 365, Plxland 200 (total

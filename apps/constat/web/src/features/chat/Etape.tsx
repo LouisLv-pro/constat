@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { classes, focusRing, messageErreur } from "@/lib/ui";
 import {
   actionsEtape,
+  analyseDeAppel,
   estEclairage,
   estReserve,
   etapeDeAppel,
@@ -59,6 +60,9 @@ const ETATS: Record<EtatEtape, { libelle: string; classe: string }> = {
 export function intituleEtape(nom: string, args: Record<string, unknown>): string {
   if (nom === "interroger") {
     return `Requête : ${texte(args.description) ?? texte(args.id) ?? "en préparation"}`;
+  }
+  if (nom === "relire") {
+    return `Analyse relue : ${texte(args.analyse) ?? "en préparation"}`;
   }
   if (nom === "afficher") {
     return `Affichage : ${texte(args.analyse) ?? "en préparation"}`;
@@ -295,7 +299,7 @@ export const Etape = memo(function Etape({
   const lue = etapeDeAppel(appel, message);
   const etat = lue.etat;
   const sql = appel.name === "interroger" ? texte(args.sql) : undefined;
-  const analyseId = appel.name === "interroger" ? texte(args.id) : undefined;
+  const analyseId = analyseDeAppel(appel);
   const actions = actionsEtape({ nom: appel.name, etat, sql });
   // Spec 74 : une réserve se montre ; un éclairage se replie ; une hypothèse n'est pas ici.
   const reserves = (lue.avertissements ?? []).filter(estReserve);

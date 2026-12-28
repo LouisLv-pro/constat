@@ -3768,10 +3768,11 @@ def contexte_fixe(request: ModelRequest) -> dict[str, int]:
 
 
 def _codes_avertissements(racine: Path, request: ToolCallRequest) -> list[str]:
-    """Codes des avertissements (spec 28) d'un `interroger` réussi, lus dans la méta que l'appel
-    vient d'écrire (`analyses/<id>.json`). Jamais leur texte."""
+    """Codes des avertissements (spec 28) d'un `interroger` ou d'un `relire` (spec 115) réussi, lus
+    dans la méta de l'analyse (`analyses/<id>.json`). Jamais leur texte."""
     args = request.tool_call.get("args") or {}
-    id_ = args.get("id") if isinstance(args, dict) else None
+    champ = requetes.ID_D_ANALYSE.get(request.tool_call["name"], "id")
+    id_ = args.get(champ) if isinstance(args, dict) else None
     projet = request.state.get("projet")
     if not isinstance(id_, str) or not RE_PROJET.fullmatch(id_) or not isinstance(projet, str):
         return []
@@ -3801,7 +3802,8 @@ def releve_outil(
     message = _message_outil(resultat)
     refuse = message is not None and message.status == "error"
     nom = request.tool.name if request.tool is not None else "inconnu"
-    codes = [] if refuse or nom != "interroger" else _codes_avertissements(racine, request)
+    lue = not refuse and nom in requetes.ID_D_ANALYSE
+    codes = _codes_avertissements(racine, request) if lue else []
     return {
         "nom": nom,
         "etat": "refuse" if refuse else "reussi",
@@ -3840,7 +3842,8 @@ OUTILS_ENREGISTREMENT = ("memoriser", "enregistrer")
 
 def _fichier_lu_dans_le_tour(state: Any) -> bool:
     """Décision 0028 : une pièce est jointe, un document est chargé, ou `interroger` a répondu dans
-    ce tour (une erreur peut citer une cellule). Un ajout demande alors une carte."""
+    ce tour (une erreur peut citer une cellule), ou `relire` (spec 115). Un ajout demande alors une
+    carte."""
     if _pieces_du_tour(state) or state.get("documents"):
         return True
     messages = state.get("messages") or []
@@ -3851,7 +3854,7 @@ def _fichier_lu_dans_le_tour(state: Any) -> bool:
         for m in tour
         if isinstance(m, AIMessage)
         for appel in m.tool_calls
-        if appel["name"] == "interroger"
+        if appel["name"] in requetes.ID_D_ANALYSE
     }
     return any(isinstance(m, ToolMessage) and m.tool_call_id in requetes_du_tour for m in tour)
 

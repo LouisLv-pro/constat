@@ -138,7 +138,13 @@ import {
 import { dernierSupport } from "./dernierSupport";
 import { indiceLienDetail } from "./detailTour";
 import { affichageErreur, erreurAffichee } from "./erreurs";
-import { etapeDeAppel, messagesOutilDuFil, OUTIL_TABLEAU } from "./etapes";
+import {
+  analyseDeAppel,
+  etapeDeAppel,
+  litUneAnalyse,
+  messagesOutilDuFil,
+  OUTIL_TABLEAU,
+} from "./etapes";
 import {
   aiguillerEnvoi,
   finirDepot,
@@ -1522,7 +1528,7 @@ export function Chat({
   }
   const supportDuTour = dernierSupport(stream.values);
   const analysesReussies = (etapesParTour.get(nombreTours - 1) ?? []).filter(
-    (appel) => appel.name === "interroger" && etapeDeAppel(appel).etat === "reussi",
+    (appel) => litUneAnalyse(appel.name) && etapeDeAppel(appel).etat === "reussi",
   );
   const suites =
     tourEnCours || edition || stream.messages.length === 0
@@ -1540,7 +1546,7 @@ export function Chat({
             supportDuTour?.confiance === "a_verifier",
           ),
           certifiee: analysesReussies.every((appel) =>
-            estCertifiee(certifiees ?? [], String((appel.args as { id?: unknown } | null)?.id)),
+            estCertifiee(certifiees ?? [], analyseDeAppel(appel) ?? ""),
           ),
         }).filter((suite) => raisonBloquee === null || suite.action !== "reessayer");
   function ouvrirSuite(action: ActionPanneau) {
@@ -1632,13 +1638,15 @@ export function Chat({
   const statutVisible = useStatutDiffere(
     appelEnCours?.name === "interroger"
       ? "Requête en cours"
-      : appelEnCours?.name === "afficher"
-        ? "Affichage en cours"
-        : appelEnCours?.name === "composer_support"
-          ? "Composition du support"
-          : appelEnCours?.name === OUTIL_TABLEAU
-            ? "Composition du tableau de bord"
-            : null,
+      : appelEnCours?.name === "relire"
+        ? "Relecture d'une analyse"
+        : appelEnCours?.name === "afficher"
+          ? "Affichage en cours"
+          : appelEnCours?.name === "composer_support"
+            ? "Composition du support"
+            : appelEnCours?.name === OUTIL_TABLEAU
+              ? "Composition du tableau de bord"
+              : null,
   );
   const etatVisible = attente ?? statutVisible ?? silence;
   const annonce = useAnnonce({

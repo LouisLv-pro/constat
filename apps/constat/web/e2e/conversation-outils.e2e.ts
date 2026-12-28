@@ -83,8 +83,8 @@ const document = (client: ClientBac, projet: string, nom: string, texte: string)
     contenu_b64: Buffer.from(texte, "utf8").toString("base64"),
   });
 
-/** L'agent ne coche qu'`interroger` ; `afficher` le suit (spec 109). */
-const OUTILS_DU_LECTEUR = ["interroger", "afficher"];
+/** L'agent ne coche qu'`interroger` ; `relire` (spec 115) et `afficher` (spec 109) le suivent. */
+const OUTILS_DU_LECTEUR = ["interroger", "relire", "afficher"];
 const agentLecteur = (client: ClientBac, projet: string) =>
   client.action("definir_agent", {
     portee: "projet",

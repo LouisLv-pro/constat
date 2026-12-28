@@ -35,7 +35,7 @@ from constat.graphe_projet import build_graphe_projet
 from constat.prompts import SYSTEM_PROMPT
 from constat.tools import creer_outils
 
-PLAFOND_CONTEXTE_FIXE = 10_400  # décision 0037 (spec 112)
+PLAFOND_CONTEXTE_FIXE = 10_800  # décision 0041 (spec 115)
 # Champs d'une ligne du journal d'usage (`support` seul est facultatif).
 CHAMPS = ("date", "projet", "modele", "entree", "cache_lu", "sortie", "cout", "origine", "support")
 CLES_JOURNAL = {*CHAMPS, "fil", "graphe", "cache_ecrit"}
@@ -457,6 +457,7 @@ def test_un_niveau_de_raisonnement_n_est_passe_que_s_il_figure_au_profil(
         "enregistrer",
         "interroger",
         "memoriser",
+        "relire",
     ]
     references = {
         s["function"]["name"]: s

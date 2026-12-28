@@ -10,7 +10,8 @@ from constat.prompts import SYSTEM_PROMPT
 # Spec 109 : montrer avec `afficher`, un seul graphique, et quand s'en abstenir (3569), plafond
 # relevé à 3600.
 # Spec 112 : la section « Tableau de bord » (4117), plafond relevé à 4150.
-_PLAFOND_LONGUEUR_PROMPT = 4150
+# Spec 115 : lire une analyse avec `relire` (4247), plafond relevé à 4250.
+_PLAFOND_LONGUEUR_PROMPT = 4250
 _PHRASE_DES_DEUX_BLOCS = "Les blocs contexte_projet et contexte_tour"
 _ANCIENNE_PHRASE = "Le bloc contexte_projet (en tête des messages, mémoire comprise)"
 

@@ -19,6 +19,9 @@ depuis la décision 0016.
 - **analyse** : un tableau de résultats calculé par une requête sur les sources, identifié par
   un id en kebab-case (`ventes-par-ville`) et rangé dans `analyses/<id>.csv`. Seule origine
   permise des chiffres d'un support.
+- **analyse relue** (spec 115) : une analyse déjà calculée, souvent dans une autre conversation, que l'agent
+  lit avec l'outil `relire`. Ses chiffres comptent alors comme ceux d'une requête du fil. Sans rapport avec
+  la **relecture** d'un support (spec 52), faite par l'assistant du même nom.
 - **requête** : l'instruction SQL `SELECT` que le modèle envoie à l'outil `interroger`.
 - **support** : le livrable d'un projet : un diaporama tiré d'analyses, décrit par `support.json`
   et dessiné par l'interface. Versionné (`v1`, `v2`...). À éviter : « rapport », « deck » dans

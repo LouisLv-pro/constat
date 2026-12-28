@@ -762,4 +762,4 @@ def test_le_contexte_fixe_reste_sous_son_plafond_sans_parametre_de_mise_en_page(
     assert set(composer["parameters"]["properties"]) == champs
     assert "(présentation, compte rendu, PDF)" in SYSTEM_PROMPT
     taille = len(SYSTEM_PROMPT) + len(json.dumps(schemas, ensure_ascii=False))
-    assert taille <= 10_400  # décision 0037 (spec 112)
+    assert taille <= 10_800  # décision 0041 (spec 115)
