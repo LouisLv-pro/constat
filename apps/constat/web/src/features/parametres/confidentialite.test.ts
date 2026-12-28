@@ -105,6 +105,15 @@ describe("sortiesDuPoste", () => {
     expect(sorties.some((s) => /jev/i.test(s.service))).toBe(true);
   });
 
+  // Bug attrapé : la spec 114 envoie des notes du projet à Jev sans que la rubrique le dise.
+  it("dit que Jev lit des notes et des événements du projet", async () => {
+    const { sortiesDuPoste } = await charger();
+
+    const jev = sortiesDuPoste(CONFIG_COMPLETE).find((s) => s.service === "Jev");
+
+    expect(jev?.detail).toContain("des notes et des événements du projet");
+  });
+
   // Bug attrapé : un modèle local ou un service coupé (LangSmith, Jev) est quand même listé
   // comme sortant du poste.
   it("omet le modèle local et les services inactifs", async () => {

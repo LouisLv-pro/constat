@@ -2011,13 +2011,48 @@ class _Projet:
     faits: dict[str, Any] = field(default_factory=dict)
 
 
-def _projet(racine: Path, projet: str) -> _Projet:
-    """Ce que lisent la tête et les colonnes redonnées dans la queue. Lève comme
-    `ouvrir_projet`."""
+def _ajouts_du_tour(state: Any) -> frozenset[tuple[str, str]]:
+    """Décision 0039 : `(objet, clé)` des notes, événements et termes que l'agent a ajoutés depuis
+    le dernier message de l'utilisateur. Un ajout modifié ensuite n'en est plus : il se voit."""
+    messages = state.get("messages") or []
+    debut = _dernier_humain(messages) or 0
+    suivis = state.get("enregistrements") or {}
+    cles: dict[str, set[tuple[str, str]]] = {"ajout": set(), "modification": set()}
+    for message in messages[debut:]:
+        suivi = suivis.get(message.tool_call_id) if isinstance(message, ToolMessage) else None
+        if suivi and suivi["etat"] == "fait" and suivi["objet"] in enregistrements.RETIRABLES:
+            cles[suivi["nature"]].add((suivi["objet"], suivi["cle"]))
+    return frozenset(cles["ajout"] - cles["modification"])
+
+
+def _sans_ajouts(fiche: dict[str, Any], ajouts: frozenset[tuple[str, str]]) -> dict[str, Any]:
+    """Décision 0039 : copie de la fiche sans ces ajouts, que le modèle croirait anciens. Les clés
+    sont celles d'`enregistrements`."""
+    if not ajouts:
+        return fiche
+
+    def cle(evenement: dict[str, Any]) -> str:
+        return enregistrements.cle_evenement(evenement.get("debut"), evenement.get("titre"))
+
+    notes = (fiche.get("memoire") or "").splitlines(keepends=True)
+    return {
+        **fiche,
+        "memoire": "".join(n for n in notes if ("note", n.strip()) not in ajouts),
+        "termes": [t for t in fiche.get("termes") or [] if ("terme", t.get("terme")) not in ajouts],
+        "evenements": [
+            e for e in fiche.get("evenements") or [] if ("evenement", cle(e)) not in ajouts
+        ],
+    }
+
+
+def _projet(racine: Path, projet: str, ajouts: frozenset[tuple[str, str]] = frozenset()) -> _Projet:
+    """Ce que lisent la tête (sans les `ajouts` du tour) et les colonnes redonnées dans la queue.
+    Lève comme `ouvrir_projet`."""
     # La tête ne lit pas les supports : leurs preuves ne sont pas masquées ici (une connexion
     # DuckDB et une relecture des sources sensibles par appel du modèle, pour rien).
     dossier = projet_existant(racine, projet)
     fiche = _sans_archivees(ouvrir_projet(racine, projet, preuves=False), dossier)
+    fiche = _sans_ajouts(fiche, ajouts)
     try:
         actifs = tuple(s for s in skills.lister(racine, projet) if s["actif"])
     except (ErreurProjet, OSError):
@@ -2622,11 +2657,14 @@ def tete_projet(racine: Path, projet: str) -> str:
     return _tete(racine, projet)[0]
 
 
-def _tete(racine: Path, projet: str) -> tuple[str, list[tuple[str, str]], dict[str, Any]]:
+def _tete(
+    racine: Path, projet: str, ajouts: frozenset[tuple[str, str]] = frozenset()
+) -> tuple[str, list[tuple[str, str]], dict[str, Any]]:
     """La tête (`tete_projet`), avec le texte de chaque section nommée et ce que les sections ont
-    noté en se rendant (spec 41 : le relevé se mesure sur ces textes-là, ceux qui sont joints)."""
+    noté en se rendant (spec 41 : le relevé se mesure sur ces textes-là, ceux qui sont joints).
+    `ajouts` : ceux du tour, omis jusqu'au message suivant (décision 0039)."""
     try:
-        p = _projet(racine, projet)
+        p = _projet(racine, projet, ajouts)
     except (ErreurProjet, OSError, ValueError, KeyError):
         return f"{OUVERTURE}Projet illisible : aucune donnée disponible.{FERMETURE}", [], {}
     fiche = p.fiche
@@ -3529,7 +3567,7 @@ class ContexteProjet(AgentMiddleware[EtatConstat]):
         projet = request.state.get("projet")
         if not isinstance(projet, str):
             return request, {}
-        tete, sections, faits = _tete(self.racine, projet)
+        tete, sections, faits = _tete(self.racine, projet, _ajouts_du_tour(request.state))
         modele = self._modele_de_l_appel(request.state)
         en_cache = point_de_cache(modele, self.racine)
         contenu: str | list[str | dict[str, Any]] = tete
@@ -3829,9 +3867,67 @@ class PreparationEnregistrements(AgentMiddleware[EtatConstat]):
 
     state_schema = EtatConstat
 
-    def __init__(self, racine: Path) -> None:
+    def __init__(self, racine: Path, classifieur: Any = None) -> None:
         super().__init__()
         self.racine = racine
+        self.classifieur = classifieur
+
+    def _comparer(
+        self,
+        state: EtatConstat,
+        projet: str,
+        contenu: object,
+        prevu: dict[str, Any],
+        remplaces: set[str],
+    ) -> tuple[dict[str, Any], bool]:
+        """Spec 114 : l'ajout prévu, revu par Jev face aux notes ou événements du projet ; et vrai si
+        les deux sont à garder, sur une carte : l'utilisateur insiste (la même information lui a été
+        signalée à un message précédent), ou l'ancien élément est déjà remplacé par un autre appel du
+        message (`remplaces`)."""
+        objet = prevu["objet"]
+        mode = decisions.mode("doublon")
+        if self.classifieur is None or mode == "coupe" or est_sensible(self.racine, projet):
+            return prevu, False
+        texte, existants = enregistrements.a_comparer(self.racine, projet, objet, prevu["apres"])
+        jugee = decisions.comparer(self.classifieur, texte, existants)
+        if jugee is None:
+            return prevu, False
+        details = {"decision": "doublon", "cible": objet, "reponse": jugee.relation}
+        details |= {"probabilite": jugee.confiance, "code": "autre"}
+        journal.noter(projet_existant(self.racine, projet), "jev", details)
+        if mode != "actif" or jugee.relation == "autre":
+            return prevu, False
+        debut = _dernier_humain(state["messages"]) or 0
+        avant = {
+            a["id"]
+            for m in state["messages"][:debut]
+            if isinstance(m, AIMessage)
+            for a in m.tool_calls
+        }
+        suivis = state.get("enregistrements") or {}
+        prevu = prevu | {"proche": jugee.cle, "relation": jugee.relation}
+        # Une correction d'un élément déjà signalé n'est pas une insistance : elle a sa propre carte.
+        insiste = any(
+            s.get("proche") == jugee.cle
+            and s.get("relation") == jugee.relation
+            and (jugee.relation == "meme" or s.get("apres") == prevu["apres"])
+            for id_, s in suivis.items()
+            if id_ in avant
+        )
+        if insiste or jugee.cle in remplaces:
+            return prevu, True
+        existant = dict(existants)[jugee.cle]
+        if jugee.relation == "meme":
+            du_tour = {
+                enregistrements.texte_compare(objet, s["apres"])
+                for id_, s in suivis.items()
+                if id_ not in avant and s.get("etat") == "fait" and s.get("objet") == objet
+            }
+            raison = enregistrements.deja_present(existant, dans_ce_tour=existant in du_tour)
+            return prevu | {"nature": "refus", "raison": raison}, False
+        remplaces.add(jugee.cle)
+        revu = enregistrements.prevoir(self.racine, projet, objet, contenu, jugee.cle)
+        return prevu | revu | {"remplace": jugee.cle}, False
 
     def after_model(self, state: EtatConstat, runtime: Runtime) -> dict[str, Any] | None:
         messages = state["messages"]
@@ -3860,6 +3956,7 @@ class PreparationEnregistrements(AgentMiddleware[EtatConstat]):
             if s.get("carte") and s.get("etat") == "refuse"
         }
         suivis: dict[str, dict[str, Any]] = {}
+        remplaces: set[str] = set()
         for appel in appels:
             args = appel.get("args") or {}
             if appel["name"] == "memoriser":
@@ -3868,11 +3965,15 @@ class PreparationEnregistrements(AgentMiddleware[EtatConstat]):
                 objet, contenu = args.get("objet"), args.get("contenu")
                 objet = None if objet == "note" else objet  # la note passe par `memoriser`
             prevu = enregistrements.prevoir(self.racine, projet, objet, contenu)
+            insiste = False
+            if prevu["nature"] == "ajout":
+                prevu, insiste = self._comparer(state, projet, contenu, prevu, remplaces)
             refus = prevu["nature"] == "refus"
             carte = not refus and (
                 prevu["nature"] == "modification"
                 or objet in ("metrique", "source")
                 or lu
+                or insiste
                 or (objet, prevu["cle"]) in refuses
             )
             suivis[str(appel["id"])] = {

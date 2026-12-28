@@ -156,7 +156,9 @@ class EtatConstat(AgentState):
     detail_du_tour: NotRequired[Annotated[dict[str, Any], fusionner_detail]]
     # Spec 92 : ce que `memoriser` et `enregistrer` font de chaque appel, par id d'appel :
     # `{objet, nature, carte, avant, apres, cle, empreinte, libelle, etat}` (`etat` : `prevu`,
-    # `fait` ou `refuse`). Posé après la réponse du modèle, avant la validation.
+    # `fait` ou `refuse`). Posé après la réponse du modèle, avant la validation. Spec 114 : `proche`,
+    # la clé de l'élément que Jev a reconnu, `relation` (`meme` ou `contredit`), et `remplace`, la même
+    # clé quand l'ajout prend sa place.
     enregistrements: NotRequired[Annotated[dict[str, dict[str, Any]], fusionner_enregistrements]]
     # Spec 42 : réponses de la batterie Jev du tour,
     # `{nature|a_enregistrer|destination|skill|trame: {mode, reponse,

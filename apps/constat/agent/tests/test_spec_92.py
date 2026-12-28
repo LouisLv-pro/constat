@@ -330,6 +330,80 @@ def test_deux_enregistrements_du_meme_message_ecrivent_les_deux(faux_modele, rac
     assert sorted(titres(racine, projet)) == sorted(["Soldes d'hiver", *(e["titre"] for e in lot)])
 
 
+@pytest.mark.parametrize("mode", ["sync", "async"])
+def test_un_ajout_n_entre_dans_la_tete_qu_au_message_suivant(faux_modele, racine, projet, mode):
+    # Bug attrapé : la tête, relue après l'écriture, montre l'ajout du tour ; le modèle le
+    # croit ancien et annonce des doublons. Ou l'ajout reste masqué ensuite, donc oublié.
+    projets.ajouter_note(racine, projet, "Arrondir à l'unité.")
+    lot = [
+        ranger("evenement", PANNE),
+        ranger(
+            "terme",
+            {"terme": "Mois creux", "definition": "Peu de ventes.", "colonnes": ["ventes.ca"]},
+        ),
+        ranger("note", {"note": "Montants en GW."}),
+    ]
+    modele = faux_modele(appels(*lot), "Noté.", "Oui.")
+    agent = build_agent(modele, InMemorySaver(), racine=racine)
+
+    for texte in (MESSAGE, "Et ensuite ?"):
+        if mode == "async":
+            asyncio.run(agent.ainvoke(entree(projet, texte), fil()))
+        else:
+            agent.invoke(entree(projet, texte), fil())
+
+    avant, apres, suivant = [str(recu[1].content) for recu in modele.recus]
+    assert "Soldes d'hiver" in avant and "Marge" in avant and "Arrondir à l'unité." in avant
+    assert apres == avant
+    for texte in ("panne de paiement", "Mois creux", "Montants en GW."):
+        assert texte not in apres
+        assert texte in suivant
+
+
+def test_un_ajout_approuve_sur_une_carte_reste_hors_de_la_tete_du_tour(faux_modele, racine, projet):
+    # Bug attrapé : la reprise après une carte ne reconnaît plus l'ajout du tour.
+    modele = faux_modele(appels(ranger("evenement", PANNE)), "Noté.")
+    agent = build_agent(modele, InMemorySaver(), racine=racine)
+    agent.invoke(entree(projet, pieces=[VENTES_JOINTE]), fil())
+    assert len(demandes_a_valider(agent, fil())) == 1
+
+    decider(agent, fil(), APPROUVER)
+
+    assert "panne de paiement" in titres(racine, projet)
+    assert "panne de paiement" not in str(modele.recus[-1][1].content)
+
+
+def test_un_ajout_modifie_dans_le_meme_tour_se_voit_dans_la_tete(faux_modele, racine, projet):
+    # Bug attrapé : la clé de l'ajout masque aussi sa modification approuvée ; le modèle ne voit nulle
+    # part l'élément fusionné.
+    ajout = appels(ranger("terme", {"terme": "Mois creux", "definition": "Peu de ventes."}))
+    modif = appels(ranger("terme", {"terme": "Mois creux", "colonnes": ["ventes.ca"]}))
+    modif.tool_calls[0]["id"] = "b0"
+    modele = faux_modele(ajout, modif, "Fait.")
+    agent = build_agent(modele, InMemorySaver(), racine=racine)
+    agent.invoke(entree(projet), fil())
+    assert "Mois creux" not in str(modele.recus[-1][1].content)
+
+    decider(agent, fil(), APPROUVER)
+
+    assert "- Mois creux : Peu de ventes. (colonnes ventes.ca)" in str(modele.recus[-1][1].content)
+
+
+def test_une_modification_et_une_metrique_se_voient_des_le_meme_tour(faux_modele, racine, projet):
+    # Bug attrapé : toute écriture du tour masquée : le terme modifié disparaît du glossaire, et la
+    # métrique approuvée ne sert pas dans la même réponse.
+    neuf = {"terme": "Ville active", "definition": "Au moins 60 commandes par mois."}
+    modele = faux_modele(appels(ranger("terme", neuf), ranger("metrique", ATTEINTE)), "Fait.")
+    agent = build_agent(modele, InMemorySaver(), racine=racine)
+    agent.invoke(entree(projet, "Une ville active, c'est 60 commandes."), fil())
+
+    decider(agent, fil(), *[APPROUVER] * len(demandes_a_valider(agent, fil())))
+
+    tete = str(modele.recus[-1][1].content)
+    assert "Au moins 60 commandes par mois." in tete
+    assert "taux_atteinte" in tete
+
+
 def test_un_contenu_recu_en_chaine_json_est_accepte(faux_modele, racine, projet):
     # Bug attrapé : certains modèles envoient `contenu` en texte ; la validation du schéma le refuse
     # avant l'outil, et le modèle boucle (leçon de la spec 80).

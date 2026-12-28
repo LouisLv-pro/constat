@@ -2526,6 +2526,7 @@ export function donnerAvis(demande: DemandeAvis): Promise<ResultatAvis> {
 export type CleDecisionJev =
   | "nature"
   | "a_enregistrer"
+  | "doublon"
   | "skill"
   | "trame"
   | "sensible"

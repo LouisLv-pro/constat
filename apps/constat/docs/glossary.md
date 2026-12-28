@@ -120,6 +120,8 @@ depuis la décision 0016.
   événement, terme, métrique, sens d'une source), en **direct** ou après une **carte** de validation.
 - **aiguillage** (spec 92) : la décision typée qui dit au modèle s'il y a quelque chose à
   enregistrer dans le message, et où. Elle n'interdit rien.
+- **doublon** (spec 114) : une information à enregistrer que le projet porte déjà, sous le même texte ou
+  dite autrement. Une information **contraire** à une existante n'en est pas un : elle la remplace, sur accord.
 - **garde de périmètre** : la décision typée qui arrête, sans appel au modèle, une demande
   nettement hors sujet. Dans le doute, elle laisse passer.
 - **polarité à confirmer** : une polarité que Jev a donnée sans assurance (ramenée à neutre).

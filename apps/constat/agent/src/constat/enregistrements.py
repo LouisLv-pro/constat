@@ -41,6 +41,8 @@ MIN_VALEUR_SENSIBLE = 3
 CHAMPS_NON_LIBRES = ("debut", "fin", "id", "table", "polarite")
 # Aucun chevron ni saut de ligne dans un libellé : il est recopié dans la queue du tour.
 RE_CONTROLE = re.compile(r"[\x00-\x1f\x7f\x85\N{LINE SEPARATOR}\N{PARAGRAPH SEPARATOR}<>]+")
+RE_DATE_DE_NOTE = re.compile(r"^\s*(?:-\s+)?(?:\d{4}-\d{2}-\d{2} : )?")
+DISPARU = "L'élément à remplacer a changé entre-temps : rien n'est écrit."
 
 _VERROUS: dict[Path, threading.Lock] = {}
 _VERROU_REGISTRE = threading.Lock()
@@ -129,12 +131,37 @@ def _refuser_un_fichier_illisible(dossier: Path, nom: str) -> None:
         raise ErreurProjet(f"Le fichier {nom} du projet est illisible : rien n'est écrit.")
 
 
-def _note(racine: Path, projet: str, contenu: dict[str, Any]) -> _Plan:
+def _texte_de_note(ligne: str) -> str:
+    return RE_DATE_DE_NOTE.sub("", ligne).strip()
+
+
+def _forme(texte: str) -> str:
+    """Ni la casse, ni les espaces, ni le point final ne font deux notes."""
+    return " ".join(texte.split()).casefold().rstrip(" .")
+
+
+def _note(racine: Path, projet: str, contenu: dict[str, Any], remplace: str = "") -> _Plan:
     ligne, _ = projets.preparer_note(projet_existant(racine, projet), contenu.get("note"))
     cle = ligne.strip()
-    if cle in projets.lire_memoire(racine, projet).splitlines():
-        raise ErreurProjet("Cette note est déjà retenue.")
-    texte = cle.split(" : ", 1)[1]
+    texte = _texte_de_note(cle)
+    lignes = projets.lire_memoire(racine, projet).splitlines()
+    pareille = next((li for li in lignes if _forme(_texte_de_note(li)) == _forme(texte)), None)
+    if pareille is not None:
+        connue = _libelle(_texte_de_note(pareille))
+        raise ErreurProjet(f"Cette note est déjà retenue : « {connue} »")
+    if remplace:
+        if remplace not in lignes:
+            raise ErreurProjet(DISPARU)
+        lignes[lignes.index(remplace)] = cle
+        memoire = "\n".join(lignes) + "\n"
+        return _Plan(
+            "modification",
+            cle,
+            {"note": _texte_de_note(remplace)},
+            {"note": texte},
+            _libelle(texte),
+            lambda: projets.definir_memoire(racine, projet, memoire),
+        )
     return _Plan(
         "ajout",
         cle,
@@ -149,7 +176,11 @@ def _sans_id(evenement: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in evenement.items() if k != "id"}
 
 
-def _evenement(racine: Path, projet: str, contenu: dict[str, Any]) -> _Plan:
+def cle_evenement(debut: object, titre: object) -> str:
+    return json.dumps([debut, titre], ensure_ascii=False)
+
+
+def _evenement(racine: Path, projet: str, contenu: dict[str, Any], remplace: str = "") -> _Plan:
     _refuser_un_fichier_illisible(projet_existant(racine, projet), evenements.FICHIER)
     tous = evenements.lire(racine, projet)
     cites = _cites(contenu, CHAMPS_EVENEMENT)
@@ -165,6 +196,14 @@ def _evenement(racine: Path, projet: str, contenu: dict[str, Any]) -> _Plan:
     ancien = None if rang is None else tous[rang]
     if ancien is not None:
         del cites["titre"]  # même titre : la casse enregistrée reste
+    elif remplace:
+        # L'empreinte, et non l'`id` : modifié pendant que la carte attend, il n'est plus celui montré.
+        ancien = next((e for e in tous if _empreinte(e) == remplace), None)
+        if ancien is None:
+            raise ErreurProjet(DISPARU)
+        # Un début corrigé ne garde pas l'ancienne fin ; tout autre champ non cité est gardé.
+        if not _meme(ancien.get("debut"), cites.get("debut")):
+            cites = {"fin": None, **cites}
     nouveau = evenements.valider({**(ancien or {}), **cites})
     liste = list(tous)
     if ancien is None:
@@ -175,12 +214,29 @@ def _evenement(racine: Path, projet: str, contenu: dict[str, Any]) -> _Plan:
         liste[tous.index(ancien)] = {"id": ancien["id"], **nouveau}
     return _Plan(
         "ajout" if ancien is None else "modification",
-        json.dumps([nouveau["debut"], nouveau["titre"]], ensure_ascii=False),
+        cle_evenement(nouveau["debut"], nouveau["titre"]),
         None if ancien is None else _sans_id(ancien),
         nouveau,
         _libelle(f"{nouveau['debut']}, {nouveau['titre']}"),
         lambda: evenements.definir(racine, projet, liste),
     )
+
+
+def _refuser_un_synonyme(nouveau: dict[str, Any], tous: list[dict[str, Any]]) -> None:
+    """Spec 114 : un nouveau terme déjà connu sous un autre nom."""
+    nom, synonymes = nouveau["terme"], nouveau.get("synonymes") or []
+    for terme in tous:
+        connu = terme.get("terme")
+        if any(_meme(nom, s) for s in terme.get("synonymes") or []):
+            lien = f"« {_libelle(nom)} » est déjà un synonyme"
+        elif any(_meme(connu, s) for s in synonymes):
+            lien = f"« {_libelle(nom)} » est donné comme synonyme"
+        else:
+            continue
+        raise ErreurProjet(
+            f"{lien} du terme « {_libelle(str(connu))} » : rappelle l'outil avec ce terme pour le "
+            "compléter."
+        )
 
 
 def _terme(racine: Path, projet: str, contenu: dict[str, Any]) -> _Plan:
@@ -196,6 +252,8 @@ def _terme(racine: Path, projet: str, contenu: dict[str, Any]) -> _Plan:
     # bloque ni un ajout ni une annulation.
     (nouveau,) = projets.valider_termes(dossier, [{**(ancien or {}), **cites}])
     liste = list(tous)
+    if ancien is None:
+        _refuser_un_synonyme(nouveau, tous)
     if rang is None:
         liste.append(nouveau)
     else:
@@ -339,8 +397,45 @@ PLANS: dict[str, Callable[[Path, str, dict[str, Any]], _Plan]] = {
 }
 
 
-def _plan(racine: Path, projet: str, objet: object, contenu: object) -> _Plan:
-    """Le plan d'écriture, ou `ErreurProjet` qui dit quoi corriger."""
+def texte_compare(objet: object, element: dict[str, Any]) -> str:
+    """Spec 114 : ce que Jev lit d'une note ou d'un événement."""
+    if objet == "note":
+        return str(element.get("note"))
+    fin = f" au {element['fin']}" if element.get("fin") else ""
+    detail = f" : {element['description']}" if element.get("description") else ""
+    return f"{element.get('debut')}{fin}, {element.get('titre')}{detail}"
+
+
+def a_comparer(
+    racine: Path, projet: str, objet: object, apres: dict[str, Any]
+) -> tuple[str, list[tuple[str, str]]]:
+    """Spec 114 : le texte d'une note ou d'un événement à ajouter, et ceux du même type déjà
+    enregistrés, `(clé, texte)`. La clé est la ligne d'une note, l'empreinte d'un événement."""
+    if objet == "note":
+        lignes = projets.lire_memoire(racine, projet).splitlines()
+        existants = [(li, _texte_de_note(li)) for li in lignes if _texte_de_note(li)]
+    elif objet == "evenement":
+        tous = evenements.lire(racine, projet)
+        existants = [(_empreinte(e), texte_compare(objet, e)) for e in tous]
+    else:
+        return "", []
+    return texte_compare(objet, apres), existants
+
+
+def deja_present(texte: str, dans_ce_tour: bool = False) -> str:
+    """Ce que le modèle lit quand Jev reconnaît l'information (spec 114) : jamais un refus muet. Un
+    ajout du tour n'est pas à annoncer comme un doublon (décision 0039)."""
+    if dans_ce_tour:
+        return f"Tu viens de l'enregistrer dans ce tour : « {_libelle(texte)} ». Rien à refaire."
+    return (
+        f"Déjà enregistré : « {_libelle(texte)} ». Rien n'a été écrit. Dis-le à l'utilisateur ; s'il "
+        "veut garder les deux, rappelle l'outil après sa réponse."
+    )
+
+
+def _plan(racine: Path, projet: str, objet: object, contenu: object, remplace: str = "") -> _Plan:
+    """Le plan d'écriture, ou `ErreurProjet` qui dit quoi corriger. `remplace` (spec 114) : la clé de
+    la note ou de l'événement que celui-ci contredit."""
     contenu = supports.objet_json(contenu)
     if not isinstance(objet, str) or objet not in PLANS:
         raise ErreurProjet(f"Objet inconnu : {str(objet)[:40]!r}.")
@@ -348,7 +443,12 @@ def _plan(racine: Path, projet: str, objet: object, contenu: object) -> _Plan:
         raise ErreurProjet("`contenu` : un objet est attendu.")
     dossier = projet_existant(racine, projet)
     _refuser_les_valeurs_sensibles(dossier, contenu)
-    plan = PLANS[objet](racine, projet, contenu)
+    if remplace and objet == "note":
+        plan = _note(racine, projet, contenu, remplace)
+    elif remplace and objet == "evenement":
+        plan = _evenement(racine, projet, contenu, remplace)
+    else:
+        plan = PLANS[objet](racine, projet, contenu)
     avant = plan.avant
     if avant is not None and not any(
         (avant.get(champ) or "") != (valeur or "")
@@ -359,11 +459,13 @@ def _plan(racine: Path, projet: str, objet: object, contenu: object) -> _Plan:
     return plan
 
 
-def prevoir(racine: Path, projet: str, objet: object, contenu: object) -> dict[str, Any]:
+def prevoir(
+    racine: Path, projet: str, objet: object, contenu: object, remplace: str = ""
+) -> dict[str, Any]:
     """Ce que ferait `appliquer`, sans rien écrire : `{nature, objet, cle, avant, apres, libelle,
     raison}`, `nature` valant `ajout`, `modification` ou `refus`."""
     try:
-        plan = _plan(racine, projet, objet, contenu)
+        plan = _plan(racine, projet, objet, contenu, remplace)
     except (ErreurProjet, duckdb.Error, OSError, ValueError, KeyError, TypeError) as erreur:
         raison = str(erreur) if isinstance(erreur, ErreurProjet) else "Contenu illisible."
         return {
@@ -410,12 +512,18 @@ def _element(racine: Path, projet: str, objet: str, cle: str) -> object:
 
 
 def appliquer(
-    racine: Path, projet: str, objet: object, contenu: object, *, ajout_seul: bool = False
+    racine: Path,
+    projet: str,
+    objet: object,
+    contenu: object,
+    *,
+    ajout_seul: bool = False,
+    remplace: str = "",
 ) -> dict[str, Any]:
     """Écrit et rend `{nature, objet, cle, empreinte, libelle}` ; un refus lève `ErreurProjet`.
     `ajout_seul` : l'appel a été jugé comme un ajout, il ne modifie rien d'existant."""
     with _verrou(projet_existant(racine, projet)):
-        plan = _plan(racine, projet, objet, contenu)
+        plan = _plan(racine, projet, objet, contenu, remplace)
         if ajout_seul and plan.nature != "ajout":
             raise ErreurProjet(
                 f"« {plan.libelle} » existe déjà : rappelle l'outil pour le modifier."

@@ -73,6 +73,17 @@ describe("refus corrigé dans le tour", () => {
     expect(screen.queryByText("corrigé ensuite")).toBeNull();
   });
 
+  // Bug attrapé (spec 114) : une note en double dite « corrigé ensuite » parce qu'une autre est écrite.
+  it("laisse visible la raison d'un doublon, même si une autre note est retenue ensuite", () => {
+    rendre([refuse("n1", "memoriser"), reussi("n2", "memoriser")], {
+      n1: { ...PREVU, objet: "note", proche: "- 2026-11-03 : Montants en k€." },
+      n2: { ...PREVU, objet: "note", nature: "ajout", carte: true, etat: "fait" },
+    });
+
+    expect(screen.getByText(MOTIF)).toBeTruthy();
+    expect(screen.queryByText("corrigé ensuite")).toBeNull();
+  });
+
   // Bugs attrapés : « Source : » sans rien derrière ; un refus de l'utilisateur dit « corrigé ».
   it("ne replie que le refus du code, pas celui de l'utilisateur", () => {
     rendre(

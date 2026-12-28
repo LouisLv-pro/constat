@@ -147,7 +147,8 @@ def build_agent(
             },
         ),
         # Spec 92 : après la validation dans la liste, donc son `after_model` passe avant elle.
-        PreparationEnregistrements(dossier),
+        # Spec 114 : Jev y compare une note ou un événement à ceux du projet.
+        PreparationEnregistrements(dossier, classifieur),
         # Spec 40 : nombres de la réponse finale, signalés (`after_model`, après un vrai appel
         # au modèle seulement). Avant `FinSurErreur` : après un échec du modèle, rien n'est lu.
         ControleConversation(dossier),

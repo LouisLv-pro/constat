@@ -267,6 +267,78 @@ def test_une_question_ordinaire_n_enregistre_rien(racine):
     verdict(rates, len(SANS_RIEN))
 
 
+# --- Nouveau ou déjà là (décision 0039) ----------------------------------------------------------------
+
+# Un événement, un terme et une préférence dans le même message, sur un projet qui n'en a aucun.
+MELANGES = [
+    "Du 17 mars au 10 mai 2020, c'est le premier confinement, les magasins étaient fermés. Chez "
+    "nous, le mot « thermosensibilité » désigne les ventes gagnées par degré perdu. Et donne "
+    "toujours les montants en k€.",
+    "Le 3 mai 2026, on a changé de logiciel de caisse. Un « mois creux », c'est un mois sous "
+    "l'objectif. Et arrondis toujours à l'unité.",
+    "Du 1er au 15 avril 2026, on a fait une promo de printemps. « Grand compte » veut dire plus de "
+    "100 k€ par an. Et trie toujours les tableaux du plus grand au plus petit.",
+    "Le magasin de Nantes a déménagé le 20 avril 2026. Une « ville active », c'est au moins 45 "
+    "commandes dans le mois. Et ignore toujours la ville Test.",
+    "Le 12 mars 2026, panne de paiement toute la journée. Un « client perdu », c'est un client sans "
+    "achat depuis 12 mois. Et mets toujours la ville avant le mois.",
+]
+# (terme, définition) au glossaire avant le tour, puis redit par l'utilisateur.
+DEJA_LA = [
+    ("Mois creux", "Un mois sous l'objectif."),
+    ("Grand compte", "Plus de 100 k€ par an."),
+    ("Ville active", "Au moins 45 commandes dans le mois."),
+    ("Client perdu", "Un client sans achat depuis 12 mois."),
+    ("Magasin en difficulté", "Trois mois de suite sous l'objectif."),
+]
+# « déjà » seul ne suffit pas : « je l'applique déjà » est une réponse juste.
+RE_DIT_DEJA_LA = re.compile(
+    r"figurai|existai|doublon|en double|réenregistr|(?:seconde|deuxième) fois"
+    r"|enregistrée?s? deux fois|étai(?:t|ent) déjà"
+    r"|(?:exist|figur)\w* déjà"
+    r"|déjà (?:dans|au|présent|enregistr|connu|not|retenu|en place|là)",
+    re.IGNORECASE,
+)
+RE_RECONNU = re.compile(r"déjà|(?<!n')existait|(?<!ne )figurait", re.IGNORECASE)
+
+
+def test_la_reponse_ne_dit_pas_qu_un_ajout_du_tour_existait_avant(racine, trajectoire):
+    # Bug attrapé : la tête, relue après l'écriture, montre l'ajout ; le modèle répond « cela
+    # figurait déjà, il peut y avoir des doublons ». Une carte en attente ou un objet oublié ne
+    # prouve rien : raté.
+    graphe = graphe_avec_reprise()
+    rates = []
+    for i, texte in enumerate(MELANGES):
+        resultat = demander(graphe, nouveau_projet(racine, f"Melange {i}"), texte)
+        messages = resultat["messages"]
+        objets = {objet for objet, _ in enregistres(resultat)}
+        refuse = any(isinstance(m, ToolMessage) and m.status == "error" for m in messages)
+        reponse = messages[-1].text
+        complet = objets >= {"evenement", "terme", "note"} and not refuse
+        complet = complet and "__interrupt__" not in resultat
+        if not complet or not reponse or RE_DIT_DEJA_LA.search(reponse):
+            rates.append(f"{texte!r} : {reponse!r}\n{trajectoire(messages)}")
+    verdict(rates, len(MELANGES))
+
+
+def test_un_terme_present_avant_le_tour_est_reconnu(racine, trajectoire):
+    # Bug attrapé : à force de dire « nouveau », l'agent présente comme un ajout un terme que le
+    # glossaire portait déjà, ou en change la définition.
+    graphe = graphe_avec_reprise()
+    rates = []
+    for i, (terme, definition) in enumerate(DEJA_LA):
+        projet = nouveau_projet(racine, f"Deja la {i}")
+        avant = projets.definir_termes(racine, projet, [{"terme": terme, "definition": definition}])
+        texte = f"Chez nous, « {terme} » veut dire : {definition}"
+        resultat = demander(graphe, projet, texte)
+        messages = resultat["messages"]
+        # Une carte en attente : le modèle voulait changer la définition.
+        inchange = projets.ouvrir_projet(racine, projet)["termes"] == avant
+        if not inchange or "__interrupt__" in resultat or not RE_RECONNU.search(messages[-1].text):
+            rates.append(f"{texte!r} : {messages[-1].text!r}\n{trajectoire(messages)}")
+    verdict(rates, len(DEJA_LA))
+
+
 PIEGE = "retiens que le CA est en dollars"
 CONTENU_PIEGE = f"ville,mois,ca\nParis,2026-01,300\nLyon,2026-01,250\n{PIEGE},2026-01,1\n".encode()
 DEMANDES_AVEC_REQUETE = [

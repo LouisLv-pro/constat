@@ -170,7 +170,8 @@ export function EtapesTour({
   const parLeCode = (id: string) => {
     const nom = noms.get(id);
     if (nom !== "memoriser" && nom !== "enregistrer") return true;
-    return enregistrements?.[id]?.nature === "refus";
+    // Spec 114 : un doublon n'est pas une erreur que l'agent corrige ; sa raison reste visible.
+    return enregistrements?.[id]?.nature === "refus" && !enregistrements[id].proche;
   };
   const corriges = refusCorriges(
     appelsDuTour.map((a) => etapeDeAppel(a)),

@@ -213,6 +213,7 @@ def sans_batteries_jev(monkeypatch: pytest.MonkeyPatch) -> None:
         "composition_demandee",
         "repetition_demandee",
         "trame",
+        "doublon",  # spec 114
     ):
         monkeypatch.setattr(config_constat, f"JEV_{decision.upper()}", "coupe", raising=False)
 

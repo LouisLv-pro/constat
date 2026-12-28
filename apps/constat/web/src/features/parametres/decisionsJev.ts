@@ -17,6 +17,12 @@ export const DECISIONS_JEV: readonly DescriptifDecision[] = [
     portee: "Tour",
     reglage: "CONSTAT_JEV_A_ENREGISTRER",
   },
+  {
+    cle: "doublon",
+    libelle: "Note ou événement déjà enregistré",
+    portee: "Tour",
+    reglage: "CONSTAT_JEV_DOUBLON",
+  },
   { cle: "skill", libelle: "Proposition de skill", portee: "Tour", reglage: "CONSTAT_JEV_SKILL" },
   {
     cle: "trame",

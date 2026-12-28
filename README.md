@@ -85,7 +85,8 @@ l'application l'emporte.
   résultats de requêtes, et ce que vous avez écrit dans le projet (glossaire, métriques, mémoire, documents utiles à la question).
   Un fichier de données n'est jamais envoyé tel quel. Les valeurs d'une colonne marquée « sensible » ne partent pas.
 - **Vers TypeSafe**, si vous posez sa clé : votre dernier message, les titres sans leurs nombres, les noms de tables et de colonnes,
-  les définitions du glossaire et la fiche de vos documents. Aucune valeur de vos données.
+  les définitions du glossaire et la fiche de vos documents. Quand l'agent enregistre une note ou un événement, Jev la compare à
+  ceux du projet pour éviter un doublon : il lit jusqu'à 32 de ces textes. Aucune valeur de vos fichiers de données.
 - **Vers LangSmith** : aucune trace par défaut. Pour les activer, passez `LANGSMITH_TRACING` à `true` dans
   `apps/constat/langgraph.json`. Dès qu'une clé LangSmith est posée, le serveur de LangGraph lui envoie aussi ses propres compteurs
   (versions, nombre d'exécutions).

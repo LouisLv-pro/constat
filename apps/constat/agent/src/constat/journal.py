@@ -241,6 +241,7 @@ def lire(racine: Path, id_projet: str) -> dict[str, Any]:
 DECISIONS_JEV = (
     "nature",
     "a_enregistrer",
+    "doublon",  # spec 114
     "skill",
     "sensible",
     "role",

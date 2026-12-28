@@ -16,6 +16,10 @@ export interface Enregistrement {
   empreinte: string;
   libelle: string;
   etat: "prevu" | "fait" | "refuse";
+  /** Spec 114 : l'élément proche reconnu par Jev (sa clé), et celui que l'ajout remplace. */
+  proche?: string;
+  relation?: "meme" | "contredit";
+  remplace?: string;
 }
 
 /** La rubrique des Paramètres où l'élément est rangé. */

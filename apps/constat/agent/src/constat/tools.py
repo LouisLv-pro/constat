@@ -533,7 +533,12 @@ def creer_outils(
             if suivi.get("nature") == "refus":  # jugé avant : un refus reste un refus
                 raise ErreurProjet(str(suivi.get("raison")))
             fait = enregistrements.appliquer(
-                racine, projet, objet, contenu, ajout_seul=suivi.get("nature") == "ajout"
+                racine,
+                projet,
+                objet,
+                contenu,
+                ajout_seul=suivi.get("nature") == "ajout",
+                remplace=str(suivi.get("remplace") or ""),
             )
         except ErreurProjet as erreur:
             message = ToolMessage(

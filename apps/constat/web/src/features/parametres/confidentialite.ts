@@ -56,7 +56,9 @@ export function sortiesDuPoste(configuration: ConfigurationSorties): SortiePoste
   if (configuration.jev.actif) {
     sorties.push({
       service: "Jev",
-      detail: "Décisions typées (garde de périmètre, choix des documents, polarité).",
+      detail:
+        "Décisions typées (garde de périmètre, choix des documents, polarité). Pour éviter un " +
+        "doublon, Jev lit aussi des notes et des événements du projet.",
     });
   }
   return sorties;

@@ -287,6 +287,9 @@ def _mode_jev(nom: str) -> str:
 JEV_NATURE = _mode_jev("JEV_NATURE")
 # Spec 92 : l'aiguillage de ce qui est à enregistrer (`a_enregistrer`, puis `destination`).
 JEV_A_ENREGISTRER = _mode_jev("JEV_A_ENREGISTRER")
+# Spec 114 : une note ou un événement à ajouter est-il déjà dans le projet, ou le contredit-il.
+JEV_DOUBLON = _mode_jev("JEV_DOUBLON")
+SEUIL_JEV_DOUBLON = _decimal("SEUIL_JEV_DOUBLON", 0.7)
 JEV_SKILL = _mode_jev("JEV_SKILL")
 JEV_SENSIBLE = _mode_jev("JEV_SENSIBLE")
 JEV_ROLE = _mode_jev("JEV_ROLE")

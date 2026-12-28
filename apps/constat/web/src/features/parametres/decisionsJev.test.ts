@@ -12,11 +12,12 @@ describe("décisions Jev de la rubrique Journal (specs 42 et 56)", () => {
     });
   });
 
-  it("garde les décisions des specs 42, 56, 78, 92 et 112, chacune une seule fois", () => {
+  it("garde les décisions des specs 42, 56, 78, 92, 112 et 114, chacune une seule fois", () => {
     const cles = DECISIONS_JEV.map((d) => d.cle);
     expect(cles).toEqual([
       "nature",
       "a_enregistrer",
+      "doublon",
       "skill",
       "trame",
       "sensible",
